@@ -1,0 +1,36 @@
+feature,area,priority,original,clone,notes
+Owner invites organizer by email,team,must,yes,no,demo simulates the email
+Owner deactivates / reactivates organizer,team,must,yes,no,
+Organizer sees only own events,team,must,yes,no,owner sees all
+Owner views events filtered by organizer,reporting,must,partial,no,Eventbrite has no owner-over-organizers view like this
+Owner dashboard KPIs (events RSVPs going waitlist),reporting,must,yes,no,
+Per-organizer summary,reporting,must,no,no,our addition for the customer
+Create / edit event (title date venue or online description image),events,must,yes,no,
+Draft / publish / cancel event,events,must,yes,no,
+Shareable public RSVP link,sharing,must,yes,no,hash route #/e/<slug>
+Public RSVP form (name email phone),rsvp,must,yes,no,
+Going / Maybe / Not going response,rsvp,must,partial,no,Eventbrite is register-only
+Extra guests (+1s),rsvp,must,partial,no,
+Custom questions per event (text select checkbox),rsvp,must,yes,no,
+Capacity limit,rsvp,must,yes,no,
+Waitlist when full,rsvp,must,yes,no,
+RSVP deadline closes the form,rsvp,should,yes,no,
+Same email updates existing RSVP,rsvp,should,yes,no,
+Guest changes RSVP from link,rsvp,should,yes,no,edit_token
+Confirmation page with add-to-calendar (.ics),rsvp,should,yes,no,
+Guest list table with search and filters,attendees,must,yes,no,
+Check-in toggle,attendees,should,yes,no,
+Edit / cancel a guest,attendees,should,yes,no,
+Export guest list CSV,attendees,must,yes,no,
+QR code for RSVP link,sharing,could,partial,no,
+Org settings (name logo),settings,could,yes,no,
+Reset demo data,settings,must,no,no,demo only
+Mobile-friendly public RSVP page,rsvp,must,yes,no,
+Real invite / confirmation emails,notifications,should,yes,no,after demo (backend phase)
+Automated reminders,notifications,could,yes,no,after demo
+Paid ticketing and fees,payments,could,yes,skip,not needed for small free RSVP events
+Reserved seating / timed entry,events,could,yes,skip,out of scope at small scale
+Promo codes / add-ons,payments,could,yes,skip,no paid tickets
+Ads and email campaigns,marketing,could,yes,skip,out of scope
+Discovery marketplace and audience network,marketing,could,yes,skip,their network and users cannot be cloned
+Organizer mobile app,attendees,could,yes,skip,web check-in is enough

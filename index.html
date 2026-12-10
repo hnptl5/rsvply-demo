@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSVPly demo</title>
+<meta name="claude:search" content="A clickable demo of a small-team event RSVP manager. An owner invites organizers, organizers create events with custom registration questions, capacity and a waitlist, and guests RSVP from a shareable page. It looks like a clean web app with an ultramarine sidebar, guest tables, check-in toggles and invitation-style event pages. Similar to an event registration or guest list tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+/* VOICE: calm, capable product UI; warm only on the guest-facing invitation page.
+   IDEA: a printed invitation card plus its guest ledger.
+   PICTURE: the working app itself; event covers as coloured invitation cards.
+   COLOUR and TYPE: white ground, ultramarine sidebar, coral accent; Spectral for event names, Inter for UI.
+   LAYOUT: sidebar + 1240px content; public page = full-bleed cover, details and one-column form. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#eceef7);--mut:light-dark(#5b5f6e,#a4a8ba);
+--line:light-dark(#e2e4eb,#272a3b);--soft:light-dark(#f4f5f9,#151726);
+--blue:light-dark(#1d2bd8,#7c86ff);--side:light-dark(#1d2bd8,#12166a);--onblue:#fff;
+--coral:light-dark(#d9421f,#ff7d5e);--green:light-dark(#11734a,#55d39a);--amber:light-dark(#8f5a00,#f2b552)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h1{font:600 clamp(28px,3.4vw,38px)/1.08 Inter,sans-serif;letter-spacing:-.02em}
+h2{font-size:19px;font-weight:600}
+a{color:var(--blue)}
+small{display:block;color:var(--mut);font-size:13px}
+.serif{font-family:Spectral,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+.mut{color:var(--mut)}
+.nw{white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+/* shell */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--onblue);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:600;font-size:19px;padding:0 10px}
+.brand svg{width:28px;height:28px}
+.org{font-size:13px;opacity:.75;padding:2px 10px 18px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:rgba(255,255,255,.82);text-decoration:none;font-weight:500}
+.side nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+.side nav a.on{background:rgba(255,255,255,.18);color:#fff}
+.who{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.2)}
+.who b{display:block;font-size:14px}.who small{color:rgba(255,255,255,.7)}
+.who .btn{width:100%;background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
+.note{font-size:12px;opacity:.7;margin:6px 10px 0}
+.main{padding:clamp(20px,3.2vw,44px);max-width:1240px;width:100%}
+@media(max-width:1000px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}
+.org{display:none}.side nav{flex-direction:row;flex-wrap:wrap;order:3;width:100%}.who{margin:0 0 0 auto;border:0;padding:0;flex-wrap:nowrap}.who span:not(.av),.note{display:none}.who .btn{width:auto}}
+/* page header */
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.ph p{margin:6px 0 0;color:var(--mut)}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;text-decoration:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.acts.end{justify-content:flex-end;margin-top:20px}
+/* controls */
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px/1 Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d0e18)}
+.btn.dan{color:var(--coral)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.big{width:100%;min-height:52px;font-size:17px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+.f{display:block;margin-bottom:16px}
+.f>span{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.f em{color:var(--coral);font-style:normal}
+.err{color:var(--coral);font-size:13px;min-height:0}
+.err:empty{display:none}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;align-items:start}
+@media(max-width:600px){.row2,.row3{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip span{color:var(--mut);margin-left:2px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.on span{color:inherit;opacity:.7}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tools .search{flex:1 1 220px;max-width:340px}
+.tools select{width:auto}
+/* cards, kpis, tables */
+.card{border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow-x:auto}
+.pad{padding:clamp(18px,2.4vw,28px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:28px}
+.kpi{padding:16px 18px;border-radius:14px;background:var(--soft)}
+.kpi b{display:block;font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.kpi span{font-size:14px;color:var(--mut)}
+.sect{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
+@media(max-width:1280px){.grid2{grid-template-columns:1fr}}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.num{text-align:right}
+.tl{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);text-decoration:none}
+.tl:hover{color:var(--blue)}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+.badge{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:99px;font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--soft);color:var(--mut);margin:0 4px 4px 0}
+.b-blue{background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue)}
+.b-green{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.b-amber{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber)}
+.b-coral{background:color-mix(in srgb,var(--coral) 13%,transparent);color:var(--coral)}
+.mt{display:flex;align-items:center;gap:10px;min-width:130px}
+.bar{flex:1;height:8px;border-radius:9px;background:var(--soft);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+.bar.full i{background:var(--coral)}
+.mt span{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{text-align:center;padding:48px 20px}
+.empty p{color:var(--mut);margin:8px auto 18px;max-width:42ch}
+.ck{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:transparent;font-size:18px;cursor:pointer}
+.ck.on{background:var(--green);border-color:var(--green);color:#fff}
+.ans{color:var(--mut)}.ans>div{font-size:13.5px}.ans b{color:var(--ink);font-weight:500}
+/* event detail */
+.ehead{display:grid;grid-template-columns:120px minmax(0,1fr);gap:22px;align-items:center;margin-bottom:22px}
+.ecov{aspect-ratio:1;border-radius:18px;display:grid;place-items:center;color:#fff;font:600 34px Spectral,serif;box-shadow:0 10px 30px -12px rgba(20,20,60,.45)}
+.ehead h1{font:600 clamp(30px,3.6vw,44px)/1.05 Spectral,Georgia,serif}
+.meta{color:var(--mut);margin:8px 0 0}
+@media(max-width:600px){.ehead{grid-template-columns:72px minmax(0,1fr);gap:14px}.ecov{font-size:22px;border-radius:12px}}
+.linkbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-radius:14px;background:var(--soft);margin-bottom:24px}
+.linkbox code{flex:1 1 240px;font-size:14px;overflow-wrap:anywhere;padding:0 6px}
+/* editor */
+.ed section{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.ed h2{margin-bottom:14px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:12px;border:3px solid transparent;cursor:pointer}
+.sw button.on{border-color:var(--ink)}
+.qrow{display:grid;grid-template-columns:minmax(0,2fr) 150px auto auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.qrow .opts{grid-column:1/3}
+.qrow .err{grid-column:1/-1}
+.qb{display:flex;gap:4px}
+.qb .btn{min-height:40px;padding:0 10px}
+@media(max-width:700px){.qrow{grid-template-columns:1fr}.qrow .opts{grid-column:auto}}
+/* modal, toast */
+#modal-bg{position:fixed;inset:0;background:rgba(10,12,32,.5);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{background:var(--bg);border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:26px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+.modal h2{margin-bottom:16px;font-size:22px}
+.modal textarea{font:13px/1.5 ui-monospace,Consolas,monospace;min-height:220px}
+.qr{display:grid;place-items:center;padding:16px;background:#fff;border-radius:14px}
+.qr svg,.qr img{width:220px;height:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lpane{padding:clamp(28px,6vw,80px);display:flex;flex-direction:column;justify-content:center;max-width:620px}
+.lpane .brand{padding:0;margin-bottom:40px;color:var(--blue)}
+.lpane h1{font-size:clamp(32px,4vw,48px);margin-bottom:12px}
+.lpane>p{color:var(--mut);margin:0 0 28px;font-size:17px}
+.ulist{display:grid;gap:10px}
+.ubtn{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.ubtn:hover{border-color:var(--blue)}
+.ubtn .av{background:var(--soft);color:var(--blue)}
+.ubtn b{display:block}.ubtn small{font-size:13px}
+.ubtn .go{margin-left:auto;color:var(--blue);font-weight:500;font-size:14px;white-space:nowrap}
+.ubtn[disabled]{opacity:.5;cursor:not-allowed}
+.lart{background:var(--side);position:relative;overflow:hidden;display:grid;place-items:center;padding:40px}
+.lart::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 70% 20%,rgba(255,255,255,.18),transparent 45%),radial-gradient(circle at 20% 90%,rgba(255,120,90,.35),transparent 40%)}
+.tks{position:relative;width:min(380px,100%);display:grid}
+.tk{grid-area:1/1;background:#fff;color:#14110f;border-radius:20px;padding:16px;box-shadow:0 30px 60px -20px rgba(0,0,20,.55);transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.tkc{height:120px;border-radius:12px;margin-bottom:14px;display:flex;align-items:flex-end;padding:12px;color:#fff;font:600 24px/1.05 Spectral,serif}
+.tk small{color:#5b5f6e}
+.tk .badge{margin-top:10px;background:#eef0ff;color:#1d2bd8}
+@media(max-width:860px){.login{grid-template-columns:1fr}.lart{order:-1;min-height:300px}.tks{width:min(300px,80%)}}
+/* public RSVP */
+.pub{min-height:100vh;background:var(--soft)}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.pbar .brand{padding:0;color:var(--blue);font-size:17px}
+.pcover{padding:clamp(36px,7vw,84px) max(5vw,16px) clamp(70px,9vw,110px);color:#fff}
+.pin{max-width:1080px;margin:0 auto}
+.host{margin:0 0 12px;font-size:15px;opacity:.9}
+.pcover h1{font:600 clamp(36px,6vw,60px)/1.02 Spectral,Georgia,serif;max-width:18ch}
+.pwhen{font-size:clamp(17px,2vw,20px);margin:16px 0 0;font-weight:500}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:28px;max-width:1080px;margin:-56px auto 0;padding:0 max(5vw,16px) 56px;align-items:start}
+.pabout{background:var(--bg);border-radius:18px;padding:clamp(20px,3vw,32px)}
+.pabout p{max-width:62ch}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:22px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.facts dt{color:var(--mut);font-size:14px}.facts dd{margin:0;font-weight:500}
+.pform{padding:clamp(20px,3vw,30px);box-shadow:0 20px 50px -30px rgba(20,20,60,.35)}
+.pform h2{font-size:24px;margin-bottom:6px}
+.notice{padding:12px 14px;border-radius:12px;margin:12px 0 18px;font-size:15px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--ink)}
+.notice.stop{background:color-mix(in srgb,var(--coral) 13%,transparent)}
+.seg{border:0;padding:0;margin:0 0 16px}
+.seg legend{font-size:14px;font-weight:500;margin-bottom:6px;padding:0}
+.segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.segs label{position:relative;display:grid;place-items:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;font-weight:500;cursor:pointer;text-align:center;padding:4px;font-size:15px}
+.segs input{position:absolute;opacity:0;pointer-events:none}
+.segs label:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);color:var(--blue)}
+.segs label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.opts-list{display:grid;gap:2px}
+fieldset.f{border:0;padding:0;margin:0 0 16px}fieldset.f legend{font-size:14px;font-weight:500;margin-bottom:4px;padding:0}
+@media(max-width:820px){.pgrid{grid-template-columns:1fr;margin-top:-48px}.pform{order:-1}}
+.done{max-width:620px;margin:-56px auto 0;padding:0 16px 56px}
+.done .card{padding:clamp(22px,4vw,40px);text-align:center}
+.done svg{width:72px;height:72px;margin-bottom:12px}
+.done h1{font:600 clamp(30px,5vw,42px)/1.05 Spectral,serif}
+.done .facts{text-align:left}
+.pub-empty{max-width:560px;margin:80px auto;text-align:center;padding:0 16px}
+.pub-empty p{color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.tk{transition:transform .5s}.lart:hover .tk{transform:translate(calc(var(--x)*1.25),var(--y)) rotate(calc(var(--r)*1.4))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 14px;padding-inline-start:calc(8em + 14px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.mt{min-width:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><p style="padding:40px">Loading the RSVPly demo…</p></div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const KEY='rsvply-demo-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,10);
+const tok=()=>rid()+rid();
+const pad=n=>String(n).padStart(2,'0');
+const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const at=(days,h,m=0)=>{const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m,0,0);return toLocal(d)};
+const D=s=>new Date(s);
+const fmtDate=s=>D(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:D(s).getFullYear()!==new Date().getFullYear()?'numeric':undefined});
+const fmtTime=s=>D(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const fmtWhen=e=>`${fmtDate(e.starts_at)}, ${fmtTime(e.starts_at)}${e.ends_at?' – '+fmtTime(e.ends_at):''}`;
+const slugify=s=>String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'event';
+const HUES=[228,150,18,330,262,42];
+const cover=h=>`linear-gradient(135deg,hsl(${h} 72% 34%),hsl(${(h+38)%360} 80% 55%))`;
+const initials=n=>esc(String(n).split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase());
+const RESP=[['going','Going'],['maybe','Maybe'],['declined',"Can't go"]];
+const RL={going:'Going',maybe:'Maybe',declined:"Can't go"};
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="5" fill="currentColor" opacity=".25"/><rect x="3" y="6" width="26" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 16.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+let db=null;
+const ui={evq:'',evstatus:'all',evorg:'all',gq:'',gstatus:'all',gFor:null,draft:null,draftFor:null,errs:{},pending:null,csv:'',csvName:''};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.events&&d.users)return d}}catch(e){}return null}
+
+/* ---------- RSVP rules ---------- */
+const byId=id=>db.events.find(e=>e.id===id);
+const userName=id=>db.users.find(u=>u.id===id)?.name||'Unknown';
+const heads=r=>1+(+r.guests_count||0);
+const seatsUsed=(evId,except)=>db.rsvps.filter(r=>r.event_id===evId&&r.id!==except&&r.status==='confirmed'&&r.response==='going').reduce((s,r)=>s+heads(r),0);
+function placeStatus(ev,r){
+  if(r.response!=='going'||!ev.capacity)return 'confirmed';
+  if(r.status==='confirmed'&&r.response==='going'&&r.id&&db.rsvps.some(x=>x.id===r.id&&x.status==='confirmed'&&x.response==='going')&&seatsUsed(ev.id,r.id)+heads(r)<=ev.capacity)return 'confirmed';
+  if(seatsUsed(ev.id,r.id)+heads(r)<=ev.capacity)return 'confirmed';
+  return ev.waitlist_enabled?'waitlisted':'full';
+}
+function promote(ev){
+  const moved=[];if(!ev.capacity)return moved;
+  for(const r of db.rsvps.filter(x=>x.event_id===ev.id&&x.status==='waitlisted').sort((a,b)=>D(a.created_at)-D(b.created_at))){
+    if(seatsUsed(ev.id,r.id)+heads(r)<=ev.capacity){r.status='confirmed';moved.push(r)}
+  }
+  return moved;
+}
+function upsertRsvp(ev,data,existing){
+  let r=existing||db.rsvps.find(x=>x.event_id===ev.id&&x.email.toLowerCase()===data.email.toLowerCase());
+  const isNew=!r;
+  const draft={...(r||{}),...data,status:r&&r.status!=='cancelled'?r.status:'new'};
+  const st=placeStatus(ev,draft);
+  if(st==='full')return{error:'full'};
+  if(isNew){r={id:'r'+rid(),event_id:ev.id,edit_token:tok(),created_at:toLocal(new Date()),checked_in:false};db.rsvps.push(r)}
+  Object.assign(r,data,{status:st});
+  if(r.response!=='going')r.checked_in=false;
+  const promoted=promote(ev);save();
+  return{rsvp:r,isNew,promoted};
+}
+function rsvpState(ev){
+  if(ev.status==='cancelled')return 'cancelled';
+  const now=new Date();
+  if(D(ev.starts_at)<now)return 'past';
+  if(ev.rsvp_deadline&&D(ev.rsvp_deadline)<now)return 'closed';
+  if(ev.capacity&&seatsUsed(ev.id)>=ev.capacity)return ev.waitlist_enabled?'waitlist':'full';
+  return 'open';
+}
+function evStats(ev){
+  const rs=db.rsvps.filter(r=>r.event_id===ev.id&&r.status!=='cancelled');
+  const going=rs.filter(r=>r.status==='confirmed'&&r.response==='going');
+  return{total:rs.length,going:going.length,goingHead:going.reduce((s,r)=>s+heads(r),0),maybe:rs.filter(r=>r.response==='maybe').length,declined:rs.filter(r=>r.response==='declined').length,wait:rs.filter(r=>r.status==='waitlisted').length,checked:rs.filter(r=>r.checked_in).length};
+}
+const phase=e=>e.status==='draft'?'draft':e.status==='cancelled'?'cancelled':D(e.starts_at)<new Date()?'past':'upcoming';
+
+/* ---------- people & access ---------- */
+const me=()=>db&&db.users.find(u=>u.id===db.session&&u.status==='active');
+const isOwner=u=>u&&u.role==='owner';
+const canSee=(u,ev)=>!!u&&(isOwner(u)||ev.organizer_id===u.id);
+const visibleEvents=u=>db.events.filter(e=>canSee(u,e));
+const organizers=()=>db.users.filter(u=>u.role==='organizer');
+const hosts=()=>db.users.filter(u=>u.status==='active');
+
+/* ---------- sample data ---------- */
+function seed(){
+  let s=11;const rnd=()=>(s=(s*9301+49297)%233280)/233280;const pick=a=>a[Math.floor(rnd()*a.length)];
+  db={org:{name:'Lakeside Events Co.'},session:null,rsvps:[],
+    users:[
+      {id:'u1',name:'Priya Shah',email:'priya@example.com',role:'owner',status:'active',invited_at:at(-120,9)},
+      {id:'u2',name:'Daniel Kim',email:'daniel@example.com',role:'organizer',status:'active',invited_at:at(-90,10)},
+      {id:'u3',name:'Maria Lopez',email:'maria@example.com',role:'organizer',status:'active',invited_at:at(-60,11)},
+      {id:'u4',name:'Sam Carter',email:'sam@example.com',role:'organizer',status:'invited',invited_at:at(-2,15)}],
+    events:[]};
+  const q=(label,type,options=[],required=false,samples)=>({id:'q'+rid(),label,type,options,required,samples});
+  const E=o=>Object.assign({venue:'',online_url:'',description:'',capacity:null,waitlist_enabled:true,rsvp_deadline:'',status:'published',questions:[],created_at:at(-28,9)},o,{slug:slugify(o.title)});
+  db.events=[
+    E({id:'e1',organizer_id:'u2',title:'Summer Garden Gala',starts_at:at(12,18,30),ends_at:at(12,22),venue:'Riverside Botanical Gardens, Pavilion Lawn',capacity:80,rsvp_deadline:at(9,23,59),hue:150,
+      description:'An evening of live jazz, local food and lanterns over the lake. Garden attire. Proceeds support the community garden programme.',
+      questions:[q('Meal choice','select',['Chicken','Vegetarian','Vegan'],true),q('Dietary needs','text',[],false,['No nuts','Gluten free','Lactose intolerant',''])]}),
+    E({id:'e2',organizer_id:'u3',title:'Product Launch Breakfast',starts_at:at(5,8),ends_at:at(5,10),venue:'The Loft, 4th floor, 210 Market St',capacity:12,rsvp_deadline:at(4,17),hue:18,
+      description:'Coffee, pastries and a first look at our spring line. Seats are limited, so we keep a waitlist.',
+      questions:[q('Company','text',[],true,['Brightside','Northwind','Acme Co','Bluebird Studio']),q('Interested in','checkbox',['Live demo','Pricing Q&A','Networking'])]}),
+    E({id:'e3',organizer_id:'u3',title:'Volunteer Orientation',starts_at:at(20,18),ends_at:at(20,19,30),online_url:'https://meet.example.com/volunteer-orientation',capacity:40,hue:262,
+      description:'A one-hour online welcome for new volunteers: how shifts work, who to call, and what to bring.',
+      questions:[q('T-shirt size','select',['S','M','L','XL'],true)]}),
+    E({id:'e4',organizer_id:'u2',title:'Autumn Book Club',starts_at:at(-10,19),ends_at:at(-10,21),venue:'Corner Café, back room',capacity:25,hue:330,created_at:at(-40,9),
+      description:'This month we discuss a short novel picked by the group. New readers welcome.'}),
+    E({id:'e5',organizer_id:'u2',title:'Charity 5K Planning Meeting',starts_at:at(30,17,30),ends_at:at(30,19),venue:'Community Center, Room B',capacity:15,status:'draft',hue:228,
+      description:'Route, sponsors and volunteer roles for the spring charity run.'}),
+    E({id:'e6',organizer_id:'u3',title:'Kids Art Workshop',starts_at:at(8,10),ends_at:at(8,12),venue:'Maple Street Library, Studio',capacity:20,rsvp_deadline:at(-1,20),hue:42,
+      description:'Two hours of painting and collage for ages 4 to 12. All materials provided; aprons recommended.',
+      questions:[q('Child age group','select',['4–6','7–9','10–12'],true),q('Allergies we should know about','text',[],false,['Peanuts','None','Latex',''])]})];
+  const first=['Aisha','Ben','Chloe','Diego','Ella','Farah','George','Hana','Ivan','Jade','Kofi','Lena','Marco','Nina','Omar','Pia','Quinn','Rosa','Theo','Uma','Victor','Wen','Yara','Zane','Leo','Mia','Noah','Ava','Ravi','Sofia'];
+  const last=['Ali','Brooks','Chen','Diaz','Evans','Fischer','Garcia','Hughes','Ito','Jensen','Khan','Lee','Moreno','Nguyen','Okafor','Patel','Reyes','Silva','Turner','Walsh'];
+  const gen=(id,n,going=.72,maybe=.14,guests=.3,checkin=0)=>{const ev=byId(id);
+    for(let i=0;i<n;i++){const fn=pick(first),ln=pick(last),x=rnd();const response=x<going?'going':x<going+maybe?'maybe':'declined';
+      const answers={};ev.questions.forEach(qq=>{answers[qq.id]=qq.type==='select'?pick(qq.options):qq.type==='checkbox'?qq.options.filter(()=>rnd()<.4):pick(qq.samples||[''])});
+      const c=D(ev.created_at);c.setHours(c.getHours()+i*6+1);
+      const r={id:'r'+(db.rsvps.length+1),event_id:id,name:fn+' '+ln,email:`${fn}.${ln}${i}`.toLowerCase()+'@example.com',phone:rnd()<.6?`555-01${pad(Math.floor(rnd()*100))}`:'',response,
+        guests_count:response==='going'&&rnd()<guests?1+Math.floor(rnd()*2):0,status:'new',checked_in:false,answers,edit_token:tok(),created_at:toLocal(c)};
+      r.status=placeStatus(ev,r);if(r.status==='full')continue;
+      if(checkin&&r.status==='confirmed'&&response==='going')r.checked_in=rnd()<checkin;
+      db.rsvps.push(r)}};
+  gen('e1',26);gen('e2',18,.9,.06,.25);gen('e3',9);gen('e4',18,.8,.1,.2,.85);gen('e6',14,.8,.1,.35);
+  db.events.forEach(e=>e.questions.forEach(qq=>delete qq.samples));
+  save();
+}
+
+/* ---------- small renderers ---------- */
+const badge=(t,c='')=>`<span class="badge ${c}">${esc(t)}</span>`;
+function phaseBadge(e){const p=phase(e);let h=badge({upcoming:'Upcoming',draft:'Draft',past:'Past',cancelled:'Cancelled'}[p],{upcoming:'b-blue',cancelled:'b-coral'}[p]||'');
+  if(p==='upcoming'){const st=rsvpState(e);if(st==='closed')h+=badge('RSVPs closed');if(st==='waitlist'||st==='full')h+=badge('Full','b-coral')}return h}
+const rBadge=r=>r.status==='cancelled'?badge('Cancelled'):r.status==='waitlisted'?badge('Waitlist','b-amber'):badge(RL[r.response],{going:'b-green',maybe:'b-blue',declined:''}[r.response]);
+const uBadge=u=>badge({active:'Active',invited:'Invite sent',deactivated:'Deactivated'}[u.status],{active:'b-green',invited:'b-amber'}[u.status]||'');
+function meter(n,cap){const p=cap?Math.min(100,n/cap*100):0;return cap?`<div class="mt"><div class="bar ${n>=cap?'full':''}"><i style="width:${p}%"></i></div><span>${n} / ${cap}</span></div>`:`<div class="mt"><span>${n} going · no limit</span></div>`}
+const empty=(t,p,a='')=>`<div class="empty"><h2>${t}</h2><p>${p}</p>${a}</div>`;
+const kpis=list=>`<div class="kpis">${list.map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const chips=(key,opts)=>`<div class="chips" role="group">${opts.map(([v,l,n])=>`<button class="chip ${ui[key]===v?'on':''}" data-act="chip" data-k="${key}" data-v="${v}" aria-pressed="${ui[key]===v}">${l}${n!=null?` <span>${n}</span>`:''}</button>`).join('')}</div>`;
+const shareUrl=ev=>location.href.split('#')[0]+'#rsvp-'+ev.slug;
+const field=(label,name,val,type='text',req=false,extra='')=>`<label class="f"><span>${label}${req?' <em>*</em>':''}</span><input name="${name}" type="${type}" value="${esc(val??'')}" ${extra}><small class="err" data-err="${name}"></small></label>`;
+function qInput(q,val){const n='q_'+q.id,req=q.required?' <em>*</em>':'';
+  if(q.type==='select')return `<label class="f"><span>${esc(q.label)}${req}</span><select name="${n}"><option value="">Choose…</option>${q.options.map(o=>`<option ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select><small class="err" data-err="${n}"></small></label>`;
+  if(q.type==='checkbox')return `<fieldset class="f"><legend>${esc(q.label)}${req}</legend><div class="opts-list">${q.options.map(o=>`<label class="chk"><input type="checkbox" name="${n}" value="${esc(o)}" ${Array.isArray(val)&&val.includes(o)?'checked':''}>${esc(o)}</label>`).join('')}</div><small class="err" data-err="${n}"></small></fieldset>`;
+  return field(esc(q.label),n,val,'text',q.required);
+}
+function ansText(ev,r){return ev.questions.map(q=>{const v=r.answers?.[q.id];const t=Array.isArray(v)?v.join(', '):v;return t?`<div><b>${esc(q.label)}:</b> ${esc(t)}</div>`:''}).join('')}
+
+function evTable(list,showOrg){
+  if(!list.length)return `<div class="card">${empty('No events here','Create an event, publish it, and share its RSVP link with guests.','<a class="btn pri" href="#new-event">New event</a>')}</div>`;
+  return `<div class="card"><table class="tbl stack"><thead><tr><th>Event</th>${showOrg?'<th>Organizer</th>':''}<th>When</th><th>Status</th><th>Going</th><th class="num">Waitlist</th></tr></thead><tbody>${list.map(e=>{const s=evStats(e);
+    return `<tr><td><a class="tl" href="#event-${e.id}"><i class="dot" style="background:${cover(e.hue)}"></i>${esc(e.title)}</a><small>${esc(e.online_url&&!e.venue?'Online':e.venue)}</small></td>${showOrg?`<td>${esc(userName(e.organizer_id))}</td>`:''}<td class="nw">${esc(fmtDate(e.starts_at))}<small>${esc(fmtTime(e.starts_at))}</small></td><td>${phaseBadge(e)}</td><td>${meter(s.goingHead,e.capacity)}</td><td class="num">${s.wait||'–'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+const rank={upcoming:0,draft:1,past:2,cancelled:3};
+const sortEvents=l=>l.sort((a,b)=>rank[phase(a)]-rank[phase(b)]||(phase(a)==='past'?D(b.starts_at)-D(a.starts_at):D(a.starts_at)-D(b.starts_at)));
+
+/* ---------- views ---------- */
+function vLogin(){
+  const up=sortEvents(db.events.filter(e=>phase(e)==='upcoming')).slice(0,3);
+  const pos=[['-30px','26px','-7deg'],['26px','-6px','5deg'],['0px','0px','-1deg']];
+  const users=db.users.filter(u=>u.status!=='deactivated').concat(db.users.filter(u=>u.status==='deactivated'));
+  return `<div class="login"><div class="lpane"><a class="brand" href="#login">${LOGO}<span>RSVPly</span></a>
+  <h1>Events and guest lists for small teams</h1>
+  <p>The owner sees every event and every organizer. Organizers run their own events. Guests RSVP from a link.</p>
+  <h2 style="font-size:15px;margin-bottom:10px">Demo: choose who you are</h2>
+  <div class="ulist">${users.map(u=>{
+    if(u.status==='invited')return `<button class="ubtn" data-act="accept" data-id="${u.id}"><span class="av">${initials(u.name)}</span><span><b>${esc(u.name)}</b><small>Organizer · invite waiting</small></span><span class="go">Accept invite →</span></button>`;
+    if(u.status==='deactivated')return `<button class="ubtn" disabled><span class="av">${initials(u.name)}</span><span><b>${esc(u.name)}</b><small>Organizer · deactivated by the owner</small></span></button>`;
+    return `<button class="ubtn" data-act="login" data-id="${u.id}"><span class="av">${initials(u.name)}</span><span><b>${esc(u.name)}</b><small>${isOwner(u)?'Owner · sees everything':`Organizer · ${db.events.filter(e=>e.organizer_id===u.id).length} events`}</small></span><span class="go">Sign in →</span></button>`}).join('')}</div>
+  <p class="mut" style="font-size:13px;margin-top:22px">Sample data for ${esc(db.org.name)}. Changes stay in this browser. <button class="btn sm" data-act="reset" style="margin-left:6px">Reset demo</button></p>
+  </div><div class="lart" aria-hidden="true"><div class="tks">${up.map((e,i)=>{const p=pos[i+(3-up.length)];const s=evStats(e);
+    return `<div class="tk" style="--x:${p[0]};--y:${p[1]};--r:${p[2]}"><div class="tkc" style="background:${cover(e.hue)}">${esc(e.title)}</div><b>${esc(fmtWhen(e))}</b><small>${esc(e.venue||'Online')}</small><span class="badge">${s.goingHead} going${s.wait?` · ${s.wait} on waitlist`:''}</span></div>`}).join('')}</div></div></div>`;
+}
+
+function shell(u,r,body){
+  const own=isOwner(u);
+  const nav=own?[['dashboard','Dashboard'],['organizers','Organizers'],['events','All events'],['org-settings','Settings']]:[['events','My events'],['new-event','New event']];
+  const cur={organizer:'organizers',event:'events',edit:'events','':own?'dashboard':'events'}[r]??r;
+  return `<div class="shell"><aside class="side"><a class="brand" href="#${own?'dashboard':'events'}">${LOGO}<span>RSVPly</span></a><span class="org">${esc(db.org.name)}</span>
+  <nav>${nav.map(([k,l])=>`<a href="#${k}" class="${cur===k?'on':''}">${l}</a>`).join('')}</nav>
+  <div class="who"><span class="av">${initials(u.name)}</span><span><b>${esc(u.name)}</b><small>${own?'Owner':'Organizer'}</small></span><button class="btn sm" data-act="logout">Switch user</button></div>
+  <p class="note">Demo with sample data. Changes stay in this browser.</p></aside><main class="main">${body}</main></div>`;
+}
+const denied=()=>`<div class="card">${empty('Not available','This page is only for the owner, or the event belongs to another organizer.','<a class="btn" href="#events">Go to events</a>')}</div>`;
+
+function vDashboard(u){
+  const h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const up=sortEvents(db.events.filter(e=>phase(e)==='upcoming'));
+  const st=up.map(evStats);
+  const orgs=organizers();
+  return `<header class="ph"><div><h1>${hi}, ${esc(u.name.split(' ')[0])}</h1><p>Every event and organizer at ${esc(db.org.name)}</p></div><div class="acts"><button class="btn" data-act="invite">Invite organizer</button><a class="btn pri" href="#new-event">New event</a></div></header>
+  ${kpis([['Upcoming events',up.length],['Guests going',st.reduce((s,x)=>s+x.goingHead,0)],['On waitlists',st.reduce((s,x)=>s+x.wait,0)],['Active organizers',orgs.filter(o=>o.status==='active').length]])}
+  <div class="grid2"><section><div class="sect"><h2>Upcoming events</h2><a href="#events">All events →</a></div>${evTable(up,true)}</section>
+  <section><div class="sect"><h2>By organizer</h2><a href="#organizers">Manage →</a></div><div class="card"><table class="tbl stack"><thead><tr><th>Organizer</th><th class="num">Events</th><th class="num">Going</th><th class="num">Waitlist</th></tr></thead><tbody>${orgs.map(o=>{const ev=db.events.filter(e=>e.organizer_id===o.id),ss=ev.filter(e=>phase(e)==='upcoming').map(evStats);
+    return `<tr><td><a class="tl" href="#organizer-${o.id}">${esc(o.name)}</a><div>${uBadge(o)}</div></td><td class="num">${ev.length}</td><td class="num">${ss.reduce((s,x)=>s+x.goingHead,0)}</td><td class="num">${ss.reduce((s,x)=>s+x.wait,0)||'–'}</td></tr>`}).join('')||'<tr><td colspan="4">No organizers yet.</td></tr>'}</tbody></table></div></section></div>`;
+}
+
+function vOrganizers(){
+  const orgs=organizers();
+  return `<header class="ph"><div><h1>Organizers</h1><p>Invite people to run events. Each organizer sees only their own events and guests.</p></div><button class="btn pri" data-act="invite">Invite organizer</button></header>
+  ${orgs.length?`<div class="card"><table class="tbl stack"><thead><tr><th>Organizer</th><th>Status</th><th class="num">Events</th><th class="num">Guests going</th><th>Actions</th></tr></thead><tbody>${orgs.map(o=>{const ev=db.events.filter(e=>e.organizer_id===o.id);
+    return `<tr><td><a class="tl" href="#organizer-${o.id}">${esc(o.name)}</a><small>${esc(o.email)}</small></td><td>${uBadge(o)}${o.status==='invited'?`<small>Sent ${esc(fmtDate(o.invited_at))}</small>`:''}</td><td class="num">${ev.length}</td><td class="num">${ev.map(evStats).reduce((s,x)=>s+x.goingHead,0)}</td>
+    <td><div class="acts">${o.status==='invited'?`<button class="btn sm" data-act="resend" data-id="${o.id}">Resend invite</button>`:''}${o.status==='deactivated'?`<button class="btn sm" data-act="react" data-id="${o.id}">Reactivate</button>`:`<button class="btn sm dan" data-act="deact" data-id="${o.id}">${o.status==='invited'?'Revoke':'Deactivate'}</button>`}</div></td></tr>`}).join('')}</tbody></table></div>`
+  :`<div class="card">${empty('No organizers yet','Invite your first organizer by email. They get their own login and see only their own events.','<button class="btn pri" data-act="invite">Invite organizer</button>')}</div>`}`;
+}
+
+function vOrganizer(id){
+  const o=db.users.find(u=>u.id===id&&u.role==='organizer');if(!o)return denied();
+  const ev=sortEvents(db.events.filter(e=>e.organizer_id===o.id)),up=ev.filter(e=>phase(e)==='upcoming').map(evStats);
+  return `<header class="ph"><div><a class="back" href="#organizers">← Organizers</a><h1>${esc(o.name)}</h1><p>${esc(o.email)} · ${uBadge(o)}</p></div><div class="acts">${o.status==='deactivated'?`<button class="btn" data-act="react" data-id="${o.id}">Reactivate</button>`:`<button class="btn dan" data-act="deact" data-id="${o.id}">${o.status==='invited'?'Revoke invite':'Deactivate'}</button>`}</div></header>
+  ${kpis([['Events',ev.length],['Upcoming',up.length],['Guests going',up.reduce((s,x)=>s+x.goingHead,0)],['On waitlists',up.reduce((s,x)=>s+x.wait,0)]])}
+  <div class="sect"><h2>Their events</h2></div>${ev.length?evTable(ev,false):`<div class="card">${empty('No events yet',`${esc(o.name.split(' ')[0])} hasn't created any events.`)}</div>`}`;
+}
+
+function vEvents(u){
+  const own=isOwner(u);let list=visibleEvents(u);const all=list;
+  if(own&&ui.evorg!=='all')list=list.filter(e=>e.organizer_id===ui.evorg);
+  const cnt=k=>list.filter(e=>phase(e)===k).length;const base=list;
+  if(ui.evstatus!=='all')list=list.filter(e=>phase(e)===ui.evstatus);
+  if(ui.evq)list=list.filter(e=>(e.title+' '+e.venue).toLowerCase().includes(ui.evq.toLowerCase()));
+  const up=all.filter(e=>phase(e)==='upcoming').map(evStats);
+  return `<header class="ph"><div><h1>${own?'All events':'My events'}</h1><p>${own?'Every event from every organizer.':'Events you organize. Share each RSVP link with your guests.'}</p></div><a class="btn pri" href="#new-event">New event</a></header>
+  ${own?'':kpis([['Upcoming events',up.length],['Guests going',up.reduce((s,x)=>s+x.goingHead,0)],['On waitlists',up.reduce((s,x)=>s+x.wait,0)],['Drafts',all.filter(e=>e.status==='draft').length]])}
+  <div class="tools"><input class="search" id="evq" data-filter="evq" type="search" placeholder="Search events" value="${esc(ui.evq)}" aria-label="Search events">
+  ${own?`<select id="evorg" data-filter="evorg" aria-label="Filter by organizer"><option value="all">All organizers</option>${db.users.filter(x=>db.events.some(e=>e.organizer_id===x.id)).map(o=>`<option value="${o.id}" ${ui.evorg===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:''}
+  ${chips('evstatus',[['all','All',base.length],['upcoming','Upcoming',cnt('upcoming')],['draft','Drafts',cnt('draft')],['past','Past',cnt('past')],['cancelled','Cancelled',cnt('cancelled')]])}</div>
+  ${evTable(sortEvents(list),own)}`;
+}
+
+function vEvent(u,id){
+  const ev=byId(id);if(!ev||!canSee(u,ev))return denied();
+  if(ui.gFor!==id){ui.gFor=id;ui.gq='';ui.gstatus='all'}
+  const s=evStats(ev),all=db.rsvps.filter(r=>r.event_id===id),p=phase(ev),url=shareUrl(ev);
+  const F={all:r=>r.status!=='cancelled',going:r=>r.status==='confirmed'&&r.response==='going',maybe:r=>r.status!=='cancelled'&&r.response==='maybe',declined:r=>r.status!=='cancelled'&&r.response==='declined',wait:r=>r.status==='waitlisted',in:r=>r.checked_in&&r.status!=='cancelled',cancelled:r=>r.status==='cancelled'};
+  let list=all.filter(F[ui.gstatus]);
+  if(ui.gq){const q=ui.gq.toLowerCase();list=list.filter(r=>(r.name+' '+r.email+' '+r.phone).toLowerCase().includes(q))}
+  list.sort((a,b)=>a.status==='waitlisted'&&b.status==='waitlisted'?D(a.created_at)-D(b.created_at):a.name.localeCompare(b.name));
+  const n=k=>all.filter(F[k]).length;
+  const statusBtns=ev.status==='draft'?`<button class="btn pri" data-act="ev-status" data-id="${id}" data-v="published">Publish</button>`:ev.status==='published'?`<button class="btn" data-act="ev-status" data-id="${id}" data-v="draft">Unpublish</button><button class="btn dan" data-act="ev-status" data-id="${id}" data-v="cancelled">Cancel event</button>`:`<button class="btn" data-act="ev-status" data-id="${id}" data-v="published">Restore event</button>`;
+  return `<a class="back" href="#events">← Events</a>
+  <div class="ehead"><div class="ecov" style="background:${cover(ev.hue)}">${esc(ev.title[0]||'E')}</div><div><div>${phaseBadge(ev)}</div><h1>${esc(ev.title)}</h1><p class="meta">${esc(fmtWhen(ev))} · ${esc(ev.venue||'Online')} · Organized by ${esc(userName(ev.organizer_id))}</p></div></div>
+  <div class="acts" style="margin-bottom:18px"><a class="btn" href="#edit-${id}">Edit event</a>${statusBtns}</div>
+  ${ev.status==='published'?`<div class="linkbox"><strong>RSVP link</strong><code>${esc(url)}</code><button class="btn sm" data-act="copy" data-text="${esc(url)}">Copy link</button><button class="btn sm" data-act="qr" data-text="${esc(url)}">QR code</button><a class="btn sm pri" href="#rsvp-${ev.slug}">Open RSVP page</a></div>`
+  :`<div class="linkbox"><span class="mut" style="flex:1">${ev.status==='draft'?'Publish this event to get a shareable RSVP link.':'This event is cancelled. Guests who open the link see a cancellation notice.'}</span><a class="btn sm" href="#rsvp-${ev.slug}">Preview RSVP page</a></div>`}
+  ${kpis([[ev.capacity?`Going (of ${ev.capacity} spots)`:'Going',s.goingHead],['Maybe',s.maybe],["Can't go",s.declined],['Waitlist',s.wait],[p==='past'?'Checked in':'Checked in so far',s.checked]])}
+  ${ev.capacity?`<div style="margin:-12px 0 26px">${meter(s.goingHead,ev.capacity)}</div>`:''}
+  <div class="sect"><h2>Guests</h2></div>
+  <div class="tools"><input class="search" id="gq" data-filter="gq" type="search" placeholder="Search name, email, phone" value="${esc(ui.gq)}" aria-label="Search guests">
+  ${chips('gstatus',[['all','All',n('all')],['going','Going',n('going')],['maybe','Maybe',n('maybe')],['declined',"Can't go",n('declined')],['wait','Waitlist',n('wait')],['in','Checked in',n('in')],['cancelled','Cancelled',n('cancelled')]])}
+  <span style="margin-left:auto" class="acts"><button class="btn sm" data-act="add-guest" data-id="${id}">Add guest</button><button class="btn sm" data-act="csv" data-id="${id}">Export CSV</button></span></div>
+  <div class="card">${list.length?`<table class="tbl stack"><thead><tr><th>Guest</th><th>Response</th><th class="num">Extra guests</th><th>Answers</th><th>Check-in</th><th>Actions</th></tr></thead><tbody>${list.map(r=>{const canCk=r.status==='confirmed'&&r.response==='going';
+    return `<tr><td><b>${esc(r.name)}</b><small>${esc(r.email)}${r.phone?' · '+esc(r.phone):''}</small></td><td>${rBadge(r)}${r.status==='waitlisted'?`<small>#${all.filter(F.wait).sort((a,b)=>D(a.created_at)-D(b.created_at)).indexOf(r)+1} in line</small>`:''}</td><td class="num">${r.guests_count||'–'}</td><td class="ans">${ansText(ev,r)||'–'}</td>
+    <td>${canCk?`<button class="ck ${r.checked_in?'on':''}" data-act="checkin" data-id="${r.id}" aria-pressed="${!!r.checked_in}" aria-label="Check in ${esc(r.name)}">✓</button>`:'<span class="mut">–</span>'}</td>
+    <td><div class="acts"><button class="btn sm" data-act="edit-guest" data-id="${r.id}">Edit</button>${r.status==='cancelled'?`<button class="btn sm" data-act="restore-guest" data-id="${r.id}">Restore</button>`:`<button class="btn sm dan" data-act="cancel-guest" data-id="${r.id}">Cancel</button>`}</div></td></tr>`}).join('')}</tbody></table>`
+  :empty(all.length?'No guests match':'No RSVPs yet',all.length?'Try another filter or search.':'Share the RSVP link, or add a guest yourself.',all.length?'':`<button class="btn" data-act="add-guest" data-id="${id}">Add guest</button>`)}</div>`;
+}
+
+function initDraft(u,id){
+  const ev=id&&byId(id);ui.errs={};
+  ui.draft=ev?JSON.parse(JSON.stringify(ev)):{id:null,title:'',organizer_id:u.id,starts_at:'',ends_at:'',venue:'',online_url:'',description:'',capacity:'',waitlist_enabled:true,rsvp_deadline:'',status:'draft',hue:HUES[Math.floor(Math.random()*HUES.length)],questions:[]};
+  if(ui.draft.capacity==null)ui.draft.capacity='';
+  ui.draftFor=id||'new';
+}
+function vEditor(u,id){
+  if(id){const ev=byId(id);if(!ev||!canSee(u,ev))return denied()}
+  if(ui.draftFor!==(id||'new'))initDraft(u,id);
+  const d=ui.draft,E=ui.errs;
+  const ef=(label,name,type='text',req=false,extra='')=>`<label class="f"><span>${label}${req?' <em>*</em>':''}</span><input name="${name}" type="${type}" value="${esc(d[name])}" ${extra}><small class="err">${esc(E[name]||'')}</small></label>`;
+  return `<header class="ph"><div><a class="back" href="${id?'#event-'+id:'#events'}">← Back</a><h1>${id?'Edit event':'New event'}</h1></div></header>
+  <form class="card pad ed" data-form="event" novalidate>
+  <section><h2>Basics</h2>${ef('Event name','title','text',true,'placeholder="e.g. Spring Volunteer Social" maxlength="80"')}
+  ${isOwner(u)?`<label class="f"><span>Organizer</span><select name="organizer_id">${hosts().map(h=>`<option value="${h.id}" ${d.organizer_id===h.id?'selected':''}>${esc(h.name)}${isOwner(h)?' (you)':''}</option>`).join('')}</select></label>`:''}
+  <div class="row2">${ef('Starts','starts_at','datetime-local',true)}${ef('Ends','ends_at','datetime-local')}</div>
+  <div class="row2">${ef('Venue','venue','text',false,'placeholder="Name and address"')}${ef('Online link','online_url','url',false,'placeholder="https://"')}</div>
+  <label class="f"><span>Description</span><textarea name="description" placeholder="What guests should know">${esc(d.description)}</textarea></label>
+  <div class="f"><span style="display:block;font-size:14px;font-weight:500;margin-bottom:6px">Cover colour</span><div class="sw">${HUES.map(h=>`<button type="button" class="${d.hue===h?'on':''}" style="background:${cover(h)}" data-act="hue" data-v="${h}" aria-label="Cover colour ${HUES.indexOf(h)+1}" aria-pressed="${d.hue===h}"></button>`).join('')}</div></div></section>
+  <section><h2>Registration</h2><div class="row3">${ef('Capacity (people)','capacity','number',false,'min="1" placeholder="No limit"')}${ef('RSVP deadline','rsvp_deadline','datetime-local')}
+  <label class="chk" style="margin-top:26px"><input type="checkbox" name="waitlist_enabled" ${d.waitlist_enabled?'checked':''}> Waitlist when full</label></div>
+  <p class="mut" style="margin:0;font-size:14px">Extra guests (+1s) count toward capacity. When someone cancels, the first person on the waitlist moves up automatically.</p></section>
+  <section style="border:0;margin:0"><h2>Questions for guests</h2><p class="mut" style="margin:-6px 0 14px;font-size:14px">Name, email, phone, response and extra guests are always asked.</p>
+  ${d.questions.map((q,i)=>`<div class="qrow"><input data-q="${i}" data-k="label" value="${esc(q.label)}" placeholder="Question, e.g. Meal choice" aria-label="Question ${i+1}">
+    <select data-q="${i}" data-k="type" aria-label="Answer type">${[['text','Short answer'],['select','Pick one'],['checkbox','Pick several']].map(([k,l])=>`<option value="${k}" ${q.type===k?'selected':''}>${l}</option>`).join('')}</select>
+    <label class="chk"><input type="checkbox" data-q="${i}" data-k="required" ${q.required?'checked':''}> Required</label>
+    <div class="qb"><button type="button" class="btn" data-act="q-move" data-i="${i}" data-v="-1" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" class="btn" data-act="q-move" data-i="${i}" data-v="1" aria-label="Move down" ${i<d.questions.length-1?'':'disabled'}>↓</button><button type="button" class="btn dan" data-act="q-del" data-i="${i}" aria-label="Delete question">Delete</button></div>
+    ${q.type!=='text'?`<input class="opts" data-q="${i}" data-k="opts" value="${esc(q.options.join(', '))}" placeholder="Options, separated by commas" aria-label="Options">`:''}<small class="err">${esc(E['q'+i]||'')}</small></div>`).join('')}
+  <button type="button" class="btn" data-act="q-add">+ Add question</button></section>
+  <div class="acts end"><a class="btn" href="${id?'#event-'+id:'#events'}">Cancel</a>${d.status==='published'?`<button type="button" class="btn pri" data-act="save-event" data-v="keep">Save changes</button>`:`<button type="button" class="btn" data-act="save-event" data-v="draft">Save as draft</button><button type="button" class="btn pri" data-act="save-event" data-v="publish">Publish</button>`}</div></form>`;
+}
+
+function vSettings(){
+  return `<header class="ph"><div><h1>Settings</h1><p>Organization details for this demo.</p></div></header>
+  <form class="card pad" data-form="settings" novalidate style="max-width:620px">${field('Organization name','org',db.org.name,'text',true,'maxlength="60"')}
+  <div class="acts"><button class="btn pri">Save</button></div></form>
+  <div class="card pad" style="max-width:620px;margin-top:18px"><h2>Demo data</h2><p class="mut">Put every event, organizer and RSVP back to the starting sample data.</p><button class="btn dan" data-act="reset">Reset demo</button></div>`;
+}
+
+function pubWrap(ev,inner){const u=me();
+  return `<div class="pub"><header class="pbar"><span class="brand">${LOGO}<span>RSVPly</span></span>${u&&ev&&canSee(u,ev)?`<a class="btn sm" href="#event-${ev.id}">← Back to guest list</a>`:u?`<a class="btn sm" href="#events">← Back to app</a>`:''}</header>${inner}</div>`}
+const notFound=()=>pubWrap(null,`<div class="pub-empty"><h1>We couldn't find this event</h1><p>The link may be wrong, or the event isn't published yet. Check with the person who sent it.</p></div>`);
+function vPublic(ev,ex){
+  const u=me();
+  if(!ev||ex==='missing'||(ev.status==='draft'&&!canSee(u,ev)))return notFound();
+  let st=ev.status==='draft'?'preview':rsvpState(ev);
+  if(ex&&st==='full')st='open';
+  const s=evStats(ev),left=ev.capacity?Math.max(0,ev.capacity-s.goingHead):null;
+  const stop={past:'This event has already happened.',closed:'RSVPs for this event are closed.',cancelled:'This event has been cancelled by the organizer.',full:'This event is full and has no waitlist.'}[st];
+  const warn={waitlist:"This event is full. You can still RSVP and join the waitlist. If a spot opens, you move up automatically.",preview:"Draft preview. Guests can't open this page until the event is published."}[st];
+  const v=ex||{};const resp=v.response||'';
+  return pubWrap(ev,`<section class="pcover" style="background:${cover(ev.hue)}"><div class="pin"><p class="host">${esc(db.org.name)} · hosted by ${esc(userName(ev.organizer_id))}</p><h1>${esc(ev.title)}</h1><p class="pwhen">${esc(fmtWhen(ev))}</p><p style="margin:4px 0 0;opacity:.9">${esc(ev.venue||'Online event')}</p></div></section>
+  <div class="pgrid"><article class="pabout"><h2>About this event</h2><p>${esc(ev.description||'Details coming soon.').replace(/\n/g,'<br>')}</p>
+  <dl class="facts"><dt>Date</dt><dd>${esc(fmtDate(ev.starts_at))}</dd><dt>Time</dt><dd>${esc(fmtTime(ev.starts_at))}${ev.ends_at?' – '+esc(fmtTime(ev.ends_at)):''}</dd>
+  ${ev.venue?`<dt>Where</dt><dd>${esc(ev.venue)}</dd>`:''}${ev.online_url?`<dt>Online</dt><dd>Link shared after you RSVP</dd>`:''}
+  ${ev.rsvp_deadline?`<dt>RSVP by</dt><dd>${esc(fmtDate(ev.rsvp_deadline))}, ${esc(fmtTime(ev.rsvp_deadline))}</dd>`:''}
+  ${left!=null?`<dt>Spots left</dt><dd>${left?left:'Full'+(ev.waitlist_enabled?' · waitlist open':'')}</dd>`:''}</dl></article>
+  <form class="card pform" data-form="rsvp" data-ev="${ev.id}" data-id="${ex?ex.id:''}" novalidate>
+  <h2>${ex?'Update your RSVP':'RSVP'}</h2>${stop?`<p class="notice stop">${stop}</p>`:warn?`<p class="notice">${warn}</p>`:'<p class="mut" style="margin:0 0 18px">Let the organizer know if you can make it.</p>'}
+  <fieldset class="seg" ${stop?'disabled':''}><legend>Will you attend? <em style="color:var(--coral);font-style:normal">*</em></legend><div class="segs">${RESP.map(([k,l])=>`<label><input type="radio" name="response" value="${k}" ${resp===k?'checked':''}>${l}</label>`).join('')}</div><small class="err" data-err="response"></small></fieldset>
+  <fieldset style="border:0;padding:0;margin:0" ${stop?'disabled':''}>
+  ${field('Full name','name',v.name,'text',true,'autocomplete="name"')}${field('Email','email',v.email,'email',true,'autocomplete="email"')}${field('Phone','phone',v.phone,'tel',false,'autocomplete="tel"')}
+  ${field('Extra guests you are bringing','guests_count',v.guests_count??0,'number',false,'min="0" max="5"')}
+  ${ev.questions.map(q=>qInput(q,v.answers?.[q.id])).join('')}</fieldset>
+  <p class="err" data-err="form"></p>
+  <button class="btn pri big" ${stop||st==='preview'?'disabled':''}>${ex?'Update RSVP':st==='waitlist'?'Join the waitlist':'Send RSVP'}</button>
+  <p class="mut" style="font-size:13px;margin:12px 0 0">Your details go only to the organizer of this event.</p></form></div>`);
+}
+
+function vDone(token){
+  const r=db.rsvps.find(x=>x.edit_token===token),ev=r&&byId(r.event_id);if(!r||!ev)return notFound();
+  const wl=db.rsvps.filter(x=>x.event_id===ev.id&&x.status==='waitlisted').sort((a,b)=>D(a.created_at)-D(b.created_at));
+  const [title,sub]=r.status==='cancelled'?['This RSVP was cancelled','The organizer cancelled this RSVP. You can send a new one below.']:r.status==='waitlisted'?["You're on the waitlist",`You are number ${wl.indexOf(r)+1} in line. If a spot opens, you move up automatically.`]:r.response==='going'?["You're going!",`See you on ${fmtDate(ev.starts_at)}.`]:r.response==='maybe'?["Thanks, you're down as a maybe",'Update your RSVP any time from this page.']:["Sorry you can't make it",'Thanks for letting the organizer know.'];
+  const f=s=>{const d=D(s);return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`};
+  const end=ev.ends_at||toLocal(new Date(D(ev.starts_at).getTime()+2*36e5));
+  const gcal=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ev.title)}&dates=${f(ev.starts_at)}/${f(end)}&location=${encodeURIComponent(ev.venue||ev.online_url||'')}&details=${encodeURIComponent(ev.description||'')}`;
+  const change=location.href.split('#')[0]+'#change-'+r.edit_token;
+  const ok=r.status!=='cancelled'&&r.response!=='declined';
+  return pubWrap(ev,`<section class="pcover" style="background:${cover(ev.hue)};padding-bottom:110px"><div class="pin"><p class="host">${esc(db.org.name)}</p><h1>${esc(ev.title)}</h1><p class="pwhen">${esc(fmtWhen(ev))}</p></div></section>
+  <div class="done"><div class="card"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="${r.status==='waitlisted'?'var(--amber)':ok?'var(--green)':'var(--mut)'}" opacity=".15"/><circle cx="36" cy="36" r="24" fill="${r.status==='waitlisted'?'var(--amber)':ok?'var(--green)':'var(--mut)'}"/>${r.status==='waitlisted'?'<path d="M36 26v11l7 5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M26 37l7 7 13-15" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>
+  <h1>${title}</h1><p class="mut">${esc(sub)}</p>
+  <dl class="facts"><dt>Name</dt><dd>${esc(r.name)}</dd><dt>Response</dt><dd>${esc(r.status==='waitlisted'?'Going (waitlist)':RL[r.response])}</dd>${r.guests_count?`<dt>Extra guests</dt><dd>${r.guests_count}</dd>`:''}
+  ${ev.questions.map(q=>{const a=r.answers?.[q.id];const t=Array.isArray(a)?a.join(', '):a;return t?`<dt>${esc(q.label)}</dt><dd>${esc(t)}</dd>`:''}).join('')}
+  ${ok&&r.status==='confirmed'&&ev.online_url?`<dt>Join online</dt><dd><a href="${esc(ev.online_url)}" target="_blank" rel="noopener">${esc(ev.online_url)}</a></dd>`:''}</dl>
+  <div class="acts" style="justify-content:center;margin-top:24px">${ok?`<a class="btn" href="${esc(gcal)}" target="_blank" rel="noopener">Add to Google Calendar</a>`:''}<a class="btn pri" href="#change-${r.edit_token}">Change my RSVP</a><button class="btn" data-act="copy" data-text="${esc(change)}">Copy my RSVP link</button></div>
+  <p class="mut" style="font-size:13px;margin:18px 0 0">In the live app, a confirmation email with this link goes to ${esc(r.email)}.</p></div></div>`);
+}
+
+/* ---------- routing & render ---------- */
+function parse(){const h=decodeURIComponent(location.hash.slice(1));
+  for(const p of ['rsvp-','done-','change-','organizer-','event-','edit-'])if(h.startsWith(p))return[p.slice(0,-1),h.slice(p.length)];
+  return[h,null]}
+function view(){
+  const [r,a]=parse(),u=me();
+  if(r==='rsvp')return vPublic(db.events.find(e=>e.slug===a),null);
+  if(r==='change'){const x=db.rsvps.find(x=>x.edit_token===a);return vPublic(x&&byId(x.event_id),x||'missing')}
+  if(r==='done')return vDone(a);
+  if(!u||r==='login')return vLogin();
+  const own=isOwner(u);let b;
+  switch(r){
+    case 'organizers':b=own?vOrganizers():denied();break;
+    case 'organizer':b=own?vOrganizer(a):denied();break;
+    case 'events':b=vEvents(u);break;
+    case 'event':b=vEvent(u,a);break;
+    case 'edit':b=vEditor(u,a);break;
+    case 'new-event':b=vEditor(u,null);break;
+    case 'org-settings':b=own?vSettings():denied();break;
+    default:b=own?vDashboard(u):vEvents(u);
+  }
+  return shell(u,r,b);
+}
+function render(){
+  const ae=document.activeElement,fid=ae&&ae.id;let sel=null;try{sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null}catch(e){}
+  $('#app').innerHTML=view();
+  if(fid){const el=document.getElementById(fid);if(el){el.focus();try{sel&&el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
+}
+function go(h){if(location.hash.slice(1)===h)render();else location.hash=h}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+function openModal(h){$('#modal').innerHTML=`<div id="modal-bg"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`;const f=$('#modal input:not([type=hidden]),#modal textarea,#modal .btn');f&&f.focus()}
+function closeModal(){$('#modal').innerHTML=''}
+function confirmBox(title,text,ok,fn){ui.pending=fn;openModal(`<h2>${title}</h2><p class="mut">${text}</p><div class="acts end"><button class="btn" data-act="close-modal">Keep it</button><button class="btn pri" data-act="confirm-ok">${ok}</button></div>`)}
+async function copy(text,msg='Copied to clipboard'){
+  try{await navigator.clipboard.writeText(text);toast(msg)}
+  catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?msg:'Copy was blocked here. Select the text and copy it.')}
+}
+const showErrs=(f,e)=>f.querySelectorAll('[data-err]').forEach(el=>el.textContent=e[el.dataset.err]||'');
+function readRsvp(f,ev){
+  const fd=new FormData(f),g=k=>(fd.get(k)||'').toString().trim();
+  const data={name:g('name'),email:g('email'),phone:g('phone'),response:g('response'),guests_count:Math.max(0,Math.min(5,parseInt(g('guests_count'))||0)),answers:{}};
+  const e={};if(!data.name)e.name='Enter a name';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))e.email='Enter a valid email';if(!data.response)e.response='Choose a response';
+  if(data.response==='declined')data.guests_count=0;
+  ev.questions.forEach(q=>{const v=q.type==='checkbox'?fd.getAll('q_'+q.id):g('q_'+q.id);data.answers[q.id]=v;if(q.required&&data.response!=='declined'&&(!v||!v.length))e['q_'+q.id]='Please answer this question'});
+  return{data,e};
+}
+function guestForm(ev,r){
+  return `<form data-form="guest" data-ev="${ev.id}" data-id="${r?r.id:''}" novalidate><h2>${r?'Edit guest':'Add guest'}</h2>
+  ${field('Full name','name',r?.name,'text',true)}${field('Email','email',r?.email,'email',true)}${field('Phone','phone',r?.phone,'tel')}
+  <div class="row2"><label class="f"><span>Response</span><select name="response">${RESP.map(([k,l])=>`<option value="${k}" ${(r?.response||'going')===k?'selected':''}>${l}</option>`).join('')}</select></label>${field('Extra guests','guests_count',r?.guests_count??0,'number',false,'min="0" max="5"')}</div>
+  ${ev.questions.map(q=>qInput(q,r?.answers?.[q.id])).join('')}<p class="err" data-err="form"></p>
+  <div class="acts end"><button type="button" class="btn" data-act="close-modal">Cancel</button><button class="btn pri">Save guest</button></div></form>`;
+}
+const promotedMsg=p=>p.length?` ${p.map(x=>x.name).join(', ')} moved up from the waitlist.`:'';
+function uniqueSlug(t){const b=slugify(t);let s=b,n=2;while(db.events.some(e=>e.slug===s))s=b+'-'+n++;return s}
+function saveEvent(mode){
+  const d=ui.draft,e={},cap=String(d.capacity??'').trim();
+  if(!d.title.trim())e.title='Give the event a name';
+  if(!d.starts_at)e.starts_at='Choose a start date and time';
+  if(d.ends_at&&d.starts_at&&D(d.ends_at)<=D(d.starts_at))e.ends_at='End must be after the start';
+  if(!d.venue.trim()&&!d.online_url.trim())e.venue='Add a venue or an online link';
+  if(cap&&(!/^\d+$/.test(cap)||+cap<1))e.capacity='Use a whole number, or leave blank for no limit';
+  if(d.rsvp_deadline&&d.starts_at&&D(d.rsvp_deadline)>D(d.starts_at))e.rsvp_deadline='Deadline must be before the event starts';
+  d.questions.forEach((q,i)=>{if(!q.label.trim())e['q'+i]='Write the question, or delete it';else if(q.type!=='text'&&!q.options.length)e['q'+i]='Add at least one option'});
+  ui.errs=e;if(Object.keys(e).length){render();toast('Please fix the highlighted fields');return}
+  const out={...d,title:d.title.trim(),venue:d.venue.trim(),online_url:d.online_url.trim(),capacity:cap?+cap:null};
+  if(mode==='publish')out.status='published';else if(mode==='draft')out.status='draft';
+  let msg;
+  if(!out.id){out.id='e'+rid();out.created_at=toLocal(new Date());out.slug=uniqueSlug(out.title);db.events.push(out);msg=out.status==='published'?'Event published. Copy the RSVP link to share it.':'Draft saved'}
+  else{const i=db.events.findIndex(x=>x.id===out.id);out.slug=db.events[i].slug;db.events[i]=out;msg='Changes saved.'+promotedMsg(promote(out))}
+  save();ui.draftFor=null;toast(msg);go('event-'+out.id);
+}
+
+const acts={
+  login:t=>{db.session=t.dataset.id;save();go(isOwner(me())?'dashboard':'events')},
+  accept:t=>{const u=db.users.find(x=>x.id===t.dataset.id);u.status='active';db.session=u.id;save();toast(`Welcome, ${u.name.split(' ')[0]}. Your invite is accepted.`);go('events')},
+  logout:()=>{db.session=null;save();go('login')},
+  invite:()=>openModal(`<form data-form="invite" novalidate><h2>Invite an organizer</h2><p class="mut" style="margin-top:-6px">They get an email with a link to set up their login. They will see only the events they create.</p>${field('Full name','name','','text',true)}${field('Email','email','','email',true)}<div class="acts end"><button type="button" class="btn" data-act="close-modal">Cancel</button><button class="btn pri">Send invite</button></div></form>`),
+  resend:t=>{const u=db.users.find(x=>x.id===t.dataset.id);u.invited_at=toLocal(new Date());save();render();toast(`Invite sent again to ${u.email} (simulated)`)},
+  deact:t=>{const u=db.users.find(x=>x.id===t.dataset.id);confirmBox(u.status==='invited'?'Revoke invite?':`Deactivate ${esc(u.name)}?`,'They will no longer be able to sign in. Their events and guest lists stay, and you can still see and manage them.',u.status==='invited'?'Revoke invite':'Deactivate',()=>{u.status='deactivated';save();toast(`${u.name} can no longer sign in`)})},
+  react:t=>{const u=db.users.find(x=>x.id===t.dataset.id);u.status='active';save();render();toast(`${u.name} is active again`)},
+  chip:t=>{ui[t.dataset.k]=t.dataset.v;render()},
+  copy:t=>copy(t.dataset.text,'Link copied'),
+  qr:t=>{let svg;try{const q=qrcode(0,'M');q.addData(t.dataset.text);q.make();svg=q.createSvgTag(6,2)}catch(e){svg='<p>The QR code could not be drawn here.</p>'}
+    openModal(`<h2>QR code for the RSVP link</h2><p class="mut" style="margin-top:-6px">Print it on flyers or show it at the door.</p><div class="qr">${svg}</div><div class="acts end"><button class="btn" data-act="close-modal">Done</button></div>`)},
+  'ev-status':t=>{const ev=byId(t.dataset.id),v=t.dataset.v;const apply=()=>{ev.status=v;save();toast({published:'Event published. The RSVP link is live.',draft:'Event moved back to drafts. The link is offline.',cancelled:'Event cancelled. Guests who open the link see a notice.'}[v])};
+    if(v==='cancelled')confirmBox('Cancel this event?',"The RSVP page will say it's cancelled. Guest data is kept, and you can restore the event later.",'Cancel event',apply);else{apply();render()}},
+  'add-guest':t=>openModal(guestForm(byId(t.dataset.id),null)),
+  'edit-guest':t=>{const r=db.rsvps.find(x=>x.id===t.dataset.id);openModal(guestForm(byId(r.event_id),r))},
+  'cancel-guest':t=>{const r=db.rsvps.find(x=>x.id===t.dataset.id);confirmBox(`Cancel ${esc(r.name)}'s RSVP?`,'Their spot opens up for the next person on the waitlist. You can restore it later.','Cancel RSVP',()=>{r.status='cancelled';r.checked_in=false;const p=promote(byId(r.event_id));save();toast('RSVP cancelled.'+promotedMsg(p))})},
+  'restore-guest':t=>{const r=db.rsvps.find(x=>x.id===t.dataset.id),ev=byId(r.event_id);const st=placeStatus(ev,{...r,status:'new'});if(st==='full'){toast('No spots left and the waitlist is off');return}r.status=st;save();render();toast(st==='waitlisted'?'Restored to the waitlist':'RSVP restored')},
+  checkin:t=>{const r=db.rsvps.find(x=>x.id===t.dataset.id);r.checked_in=!r.checked_in;save();render();toast(r.checked_in?`${r.name} checked in`:`Check-in undone for ${r.name}`)},
+  csv:t=>{const ev=byId(t.dataset.id),rs=db.rsvps.filter(r=>r.event_id===ev.id);const c=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+    const head=['Name','Email','Phone','Response','Status','Extra guests','Checked in','RSVP date',...ev.questions.map(q=>q.label)];
+    ui.csv=[head,...rs.map(r=>[r.name,r.email,r.phone,RL[r.response],r.status,r.guests_count,r.checked_in?'yes':'no',r.created_at.replace('T',' '),...ev.questions.map(q=>{const a=r.answers?.[q.id];return Array.isArray(a)?a.join('; '):a})])].map(row=>row.map(c).join(',')).join('\n');
+    ui.csvName=ev.slug+'-guests.csv';
+    openModal(`<h2>Export guest list</h2><p class="mut" style="margin-top:-6px">${rs.length} rows. Copy it, then paste into Excel or Google Sheets.</p><textarea id="csvta" readonly aria-label="CSV data">${esc(ui.csv)}</textarea><div class="acts end"><button class="btn" data-act="close-modal">Close</button>${window.top===window?'<button class="btn" data-act="dl-csv">Download .csv</button>':''}<button class="btn pri" data-act="copy-csv">Copy CSV</button></div>`)},
+  'copy-csv':()=>copy(ui.csv,'CSV copied. Paste it into a spreadsheet.'),
+  'dl-csv':()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ui.csv],{type:'text/csv'}));a.download=ui.csvName;document.body.append(a);a.click();a.remove();toast('Download started. If nothing appears, use Copy CSV.')}catch(e){toast('Downloads are blocked here. Use Copy CSV.')}},
+  hue:t=>{ui.draft.hue=+t.dataset.v;render()},
+  'q-add':()=>{ui.draft.questions.push({id:'q'+rid(),label:'',type:'text',options:[],required:false});render();const l=document.querySelectorAll('[data-k=label]');l.length&&l[l.length-1].focus()},
+  'q-del':t=>{ui.draft.questions.splice(+t.dataset.i,1);ui.errs={};render()},
+  'q-move':t=>{const i=+t.dataset.i,j=i+ +t.dataset.v,q=ui.draft.questions;if(j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];render()},
+  'save-event':t=>saveEvent(t.dataset.v),
+  reset:()=>confirmBox('Reset the demo?','Every event, organizer and RSVP goes back to the starting sample data. Anything you added is removed.','Reset demo',()=>{seed();Object.assign(ui,{evq:'',evstatus:'all',evorg:'all',draftFor:null,gFor:null});location.hash='login';toast('Demo data reset')}),
+  'close-modal':closeModal,
+  'confirm-ok':()=>{const f=ui.pending;ui.pending=null;closeModal();f&&f();render()}
+};
+const forms={
+  invite:f=>{const fd=new FormData(f),name=(fd.get('name')||'').trim(),email=(fd.get('email')||'').trim().toLowerCase(),e={};
+    if(!name)e.name='Enter their name';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))e.email='Enter a valid email';else if(db.users.some(u=>u.email.toLowerCase()===email))e.email='Someone with this email is already on the team';
+    showErrs(f,e);if(Object.keys(e).length)return;
+    db.users.push({id:'u'+rid(),name,email,role:'organizer',status:'invited',invited_at:toLocal(new Date())});save();closeModal();render();toast(`Invite sent to ${email} (simulated in this demo)`)},
+  guest:f=>{const ev=byId(f.dataset.ev),ex=f.dataset.id?db.rsvps.find(r=>r.id===f.dataset.id):null,{data,e}=readRsvp(f,ev);
+    if(!ex&&!e.email&&db.rsvps.some(r=>r.event_id===ev.id&&r.email.toLowerCase()===data.email.toLowerCase()))e.email='This guest already has an RSVP. Edit it from the list.';
+    if(ex&&!e.email&&db.rsvps.some(r=>r.id!==ex.id&&r.event_id===ev.id&&r.email.toLowerCase()===data.email.toLowerCase()))e.email='Another guest already uses this email';
+    showErrs(f,e);if(Object.keys(e).length)return;
+    const res=upsertRsvp(ev,data,ex);if(res.error){showErrs(f,{form:'No spots left and the waitlist is off for this event.'});return}
+    closeModal();render();toast((ex?'Guest updated':'Guest added')+(res.rsvp.status==='waitlisted'?' to the waitlist':'')+'.'+promotedMsg(res.promoted))},
+  rsvp:f=>{const ev=byId(f.dataset.ev),ex=f.dataset.id?db.rsvps.find(r=>r.id===f.dataset.id):null,{data,e}=readRsvp(f,ev);
+    showErrs(f,e);if(Object.keys(e).length){toast('Please check the highlighted fields');f.querySelector('.err:not(:empty)')?.scrollIntoView({block:'center',behavior:'smooth'});return}
+    const st=rsvpState(ev);if(ev.status!=='published'||['past','closed','cancelled'].includes(st)){showErrs(f,{form:'RSVPs are closed for this event.'});return}
+    const res=upsertRsvp(ev,data,ex);if(res.error){showErrs(f,{form:'Sorry, this event just filled up.'});return}
+    window.scrollTo(0,0);go('done-'+res.rsvp.edit_token);if(!ex&&!res.isNew)toast('We found your earlier RSVP and updated it')},
+  settings:f=>{const v=(new FormData(f).get('org')||'').trim();if(!v){showErrs(f,{org:'Enter a name'});return}db.org.name=v;save();render();toast('Saved')}
+};
+
+document.addEventListener('click',e=>{
+  if(e.target.id==='modal-bg'){closeModal();return}
+  const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
+  const f=acts[t.dataset.act];if(f){e.preventDefault();f(t)}
+});
+document.addEventListener('submit',e=>{const f=forms[e.target.dataset.form];e.preventDefault();if(f)f(e.target)});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.filter){ui[t.dataset.filter]=t.value;render();return}
+  if(t.closest('[data-form=event]')&&ui.draft){
+    if(t.dataset.q!=null){const q=ui.draft.questions[+t.dataset.q],k=t.dataset.k;
+      if(k==='required')q.required=t.checked;else if(k==='opts')q.options=t.value.split(',').map(s=>s.trim()).filter(Boolean);else q[k]=t.value;
+      if(k==='type'){if(t.value==='text')q.options=[];render()}}
+    else if(t.name)ui.draft[t.name]=t.type==='checkbox'?t.checked:t.value;
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal()});
+window.addEventListener('hashchange',()=>{closeModal();window.scrollTo(0,0);render()});
+
+db=load();if(!db)seed();
+render();
+}
+</script>
+</body>
+</html>
