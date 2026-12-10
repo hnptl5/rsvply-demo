@@ -5,6 +5,7 @@ A clickable demo of a small-team event RSVP manager:
 - **Owner** invites organizers, sees every event and every guest, by event and by organizer.
 - **Organizers** create events (capacity, waitlist, RSVP deadline, custom questions) and manage their own guest lists: check-in, edit, cancel, copy as CSV, QR code.
 - **Guests** RSVP from a shareable link (Going / Maybe / Can't go, extra guests, answers) and can change their RSVP later.
+- **Guest photos**: guests can upload a photo from the link (optional, required or off per event). Organizers and the owner see photos in the guest list and on a full-screen **photo wall** with a slideshow, for a welcome screen at the event.
 
 ## Run it
 

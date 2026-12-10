@@ -34,3 +34,8 @@ Promo codes / add-ons,payments,could,yes,skip,no paid tickets
 Ads and email campaigns,marketing,could,yes,skip,out of scope
 Discovery marketplace and audience network,marketing,could,yes,skip,their network and users cannot be cloned
 Organizer mobile app,attendees,could,yes,skip,web check-in is enough
+Guest uploads a photo on the RSVP form,rsvp,must,no,yes,customer request; resized in the browser before saving
+Photo optional / required / off per event,events,must,no,yes,off by default for the kids event
+Guest photos in the guest list,attendees,must,no,yes,thumbnail opens a large view
+Photo wall per event (full screen + slideshow),attendees,must,no,yes,for a welcome screen at the event
+Latest guest photos on owner and organizer home,reporting,should,no,yes,

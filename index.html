@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSVPly demo</title>
-<meta name="claude:search" content="A clickable demo of a small-team event RSVP manager. An owner invites organizers, organizers create events with custom registration questions, capacity and a waitlist, and guests RSVP from a shareable page. It looks like a clean web app with an ultramarine sidebar, guest tables, check-in toggles and invitation-style event pages. Similar to an event registration or guest list tool.">
+<meta name="claude:search" content="A clickable demo of a small-team event RSVP manager. An owner invites organizers, organizers create events with custom registration questions, capacity and a waitlist, and guests RSVP from a shareable page and can upload a photo, shown on a full-screen photo wall. It looks like a clean web app with an ultramarine sidebar, guest tables, check-in toggles and invitation-style event pages. Similar to an event registration or guest list tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
 <style>
@@ -20,6 +20,7 @@
 --coral:light-dark(#d9421f,#ff7d5e);--green:light-dark(#11734a,#55d39a);--amber:light-dark(#8f5a00,#f2b552)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
 h1{font:600 clamp(28px,3.4vw,38px)/1.08 Inter,sans-serif;letter-spacing:-.02em}
@@ -88,7 +89,7 @@ textarea{min-height:110px;resize:vertical}
 .kpi{padding:16px 18px;border-radius:14px;background:var(--soft)}
 .kpi b{display:block;font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .kpi span{font-size:14px;color:var(--mut)}
-.sect{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 12px}
+.sect{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:8px 0 12px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
 @media(max-width:1280px){.grid2{grid-template-columns:1fr}}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
@@ -199,6 +200,33 @@ fieldset.f{border:0;padding:0;margin:0 0 16px}fieldset.f legend{font-size:14px;f
 .done .facts{text-align:left}
 .pub-empty{max-width:560px;margin:80px auto;text-align:center;padding:0 16px}
 .pub-empty p{color:var(--mut)}
+/* photos */
+.phup{display:flex;gap:14px;align-items:center}
+.phprev{width:72px;height:72px;border-radius:50%;background:var(--soft);display:grid;place-items:center;overflow:hidden;flex:none;color:var(--mut)}
+.phprev img{width:100%;height:100%;object-fit:cover}.phprev svg{width:30px;height:30px}
+.phup small{margin-top:6px}
+.gc{display:flex;gap:10px;align-items:center}
+.gav{width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mut);border:0;padding:0}
+.gav img{width:100%;height:100%;object-fit:cover}button.gav{cursor:zoom-in}
+.strip{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px}
+.st{flex:none;width:124px;border:0;background:none;padding:0;text-align:left;color:var(--ink);cursor:zoom-in;font:inherit}
+.st img{width:124px;height:124px;object-fit:cover;border-radius:16px;display:block;margin-bottom:6px}
+.st span{font-weight:500;font-size:14px;display:block}.st small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wall{min-height:100vh;background:#0d0e18;color:#fff;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:26px}
+.wh h1{font:600 clamp(32px,4.5vw,56px)/1.03 Spectral,Georgia,serif}.wh p{margin:8px 0 0;color:#b9bdd3}
+.wall a{color:#aab2ff}.wall .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,42vw),1fr));gap:14px}
+.wt{border-radius:18px;overflow:hidden;background:#1a1c2e;cursor:zoom-in;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+.wt img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.wt span{display:block;padding:10px 12px 12px;font-weight:600}.wt small{color:#b9bdd3;font-weight:400}
+.wall .empty p{color:#b9bdd3}
+.modal.wide{max-width:760px}
+.lb img{width:100%;max-height:68vh;object-fit:contain;border-radius:14px;background:#0d0e18;display:block}
+.lbm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.lbm b{font-size:18px}
+.dph{width:112px;height:112px;border-radius:50%;object-fit:cover;margin-bottom:12px;box-shadow:0 0 0 5px var(--bg),0 0 0 8px var(--green)}
+@media(prefers-reduced-motion:no-preference){.wt img{transition:transform .4s}.wt:hover img{transform:scale(1.04)}}
 @media(prefers-reduced-motion:no-preference){.tk{transition:transform .5s}.lart:hover .tk{transform:translate(calc(var(--x)*1.25),var(--y)) rotate(calc(var(--r)*1.4))}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 14px;padding-inline-start:calc(8em + 14px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.mt{min-width:0}}
 </style>
@@ -211,7 +239,7 @@ fieldset.f{border:0;padding:0;margin:0 0 16px}fieldset.f legend{font-size:14px;f
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
-const KEY='rsvply-demo-v1';
+const KEY='rsvply-demo-v2';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Math.random().toString(36).slice(2,10);
@@ -234,7 +262,7 @@ const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width=
 let db=null;
 const ui={evq:'',evstatus:'all',evorg:'all',gq:'',gstatus:'all',gFor:null,draft:null,draftFor:null,errs:{},pending:null,csv:'',csvName:''};
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.events&&d.users)return d}}catch(e){}return null}
 
 /* ---------- RSVP rules ---------- */
@@ -264,8 +292,9 @@ function upsertRsvp(ev,data,existing){
   if(isNew){r={id:'r'+rid(),event_id:ev.id,edit_token:tok(),created_at:toLocal(new Date()),checked_in:false};db.rsvps.push(r)}
   Object.assign(r,data,{status:st});
   if(r.response!=='going')r.checked_in=false;
-  const promoted=promote(ev);save();
-  return{rsvp:r,isNew,promoted};
+  const promoted=promote(ev);let photoLost=false;
+  if(!save()&&r.photo){r.photo='';photoLost=true;save()}
+  return{rsvp:r,isNew,promoted,photoLost};
 }
 function rsvpState(ev){
   if(ev.status==='cancelled')return 'cancelled';
@@ -280,6 +309,24 @@ function evStats(ev){
   const going=rs.filter(r=>r.status==='confirmed'&&r.response==='going');
   return{total:rs.length,going:going.length,goingHead:going.reduce((s,r)=>s+heads(r),0),maybe:rs.filter(r=>r.response==='maybe').length,declined:rs.filter(r=>r.response==='declined').length,wait:rs.filter(r=>r.status==='waitlisted').length,checked:rs.filter(r=>r.checked_in).length};
 }
+const pm=ev=>ev.photo_mode||'optional';
+const CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+function shrink(file,max=520){return new Promise((res,rej)=>{if(!/^image\//.test(file.type||'image/'))return rej('type');const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej('read')};img.src=url})}
+function fakePhoto(rnd){try{const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d'),h=Math.floor(rnd()*360);
+  const g=x.createLinearGradient(0,0,240,240);g.addColorStop(0,`hsl(${h} 60% 80%)`);g.addColorStop(1,`hsl(${(h+50)%360} 62% 62%)`);x.fillStyle=g;x.fillRect(0,0,240,240);
+  const skin=['#f1c7a5','#e0ac85','#c68863','#8d5a3b','#5e3a26'][Math.floor(rnd()*5)],hair=['#2b1d14','#5a3a22','#a86b32','#d9b26a','#1a1a1a','#8a8f99'][Math.floor(rnd()*6)];
+  x.fillStyle=`hsl(${Math.floor(rnd()*360)} 45% 38%)`;x.beginPath();x.ellipse(120,252,96,72,0,Math.PI,0);x.fill();
+  x.fillStyle=skin;x.fillRect(104,150,32,40);x.beginPath();x.arc(120,112,52,0,Math.PI*2);x.fill();
+  x.fillStyle=hair;x.beginPath();x.arc(120,104,55,Math.PI*1.02,Math.PI*1.98);x.fill();if(rnd()<.45){x.fillRect(64,100,15,64);x.fillRect(161,100,15,64)}
+  x.fillStyle='#1d1d24';for(const ex of [101,139]){x.beginPath();x.arc(ex,116,5,0,Math.PI*2);x.fill()}
+  x.strokeStyle='#1d1d24';x.lineWidth=4;x.lineCap='round';x.beginPath();x.arc(120,128,16,.2*Math.PI,.8*Math.PI);x.stroke();
+  return c.toDataURL('image/jpeg',.8)}catch(e){return ''}}
+const photoField=(label,val,req,hint)=>`<div class="f"><span>${label}${req?' <em>*</em>':' <span class="mut" style="font-weight:400">(optional)</span>'}</span><div class="phup"><span class="phprev">${val?`<img src="${esc(val)}" alt="">`:CAM}</span><div><label class="btn sm">${val?'Change photo':'Choose photo'}<input type="file" accept="image/*" data-photo hidden></label> <button type="button" class="btn sm" data-act="photo-clear" ${val?'':'hidden'}>Remove</button><small>${hint}</small></div></div><input type="hidden" name="photo" value="${esc(val||'')}"><small class="err" data-err="photo"></small></div>`;
+function photoStrip(evs,title){const ids=new Set(evs.map(e=>e.id));const rs=db.rsvps.filter(r=>ids.has(r.event_id)&&r.photo&&r.status!=='cancelled').sort((a,b)=>D(b.created_at)-D(a.created_at)).slice(0,12);if(!rs.length)return '';const l=rs.map(r=>r.id).join(',');
+  return `<section style="margin-bottom:30px"><div class="sect"><h2>${title}</h2><span class="mut" style="font-size:14px">Open an event's photo wall to show them on a big screen</span></div><div class="strip">${rs.map((r,i)=>`<button class="st" data-act="photo-view" data-ids="${l}" data-i="${i}"><img src="${esc(r.photo)}" alt="Photo of ${esc(r.name)}"><span>${esc(r.name)}</span><small>${esc(byId(r.event_id).title)}</small></button>`).join('')}</div></section>`}
 const phase=e=>e.status==='draft'?'draft':e.status==='cancelled'?'cancelled':D(e.starts_at)<new Date()?'past':'upcoming';
 
 /* ---------- people & access ---------- */
@@ -301,7 +348,7 @@ function seed(){
       {id:'u4',name:'Sam Carter',email:'sam@example.com',role:'organizer',status:'invited',invited_at:at(-2,15)}],
     events:[]};
   const q=(label,type,options=[],required=false,samples)=>({id:'q'+rid(),label,type,options,required,samples});
-  const E=o=>Object.assign({venue:'',online_url:'',description:'',capacity:null,waitlist_enabled:true,rsvp_deadline:'',status:'published',questions:[],created_at:at(-28,9)},o,{slug:slugify(o.title)});
+  const E=o=>Object.assign({venue:'',online_url:'',description:'',capacity:null,waitlist_enabled:true,rsvp_deadline:'',status:'published',questions:[],photo_mode:'optional',created_at:at(-28,9)},o,{slug:slugify(o.title)});
   db.events=[
     E({id:'e1',organizer_id:'u2',title:'Summer Garden Gala',starts_at:at(12,18,30),ends_at:at(12,22),venue:'Riverside Botanical Gardens, Pavilion Lawn',capacity:80,rsvp_deadline:at(9,23,59),hue:150,
       description:'An evening of live jazz, local food and lanterns over the lake. Garden attire. Proceeds support the community garden programme.',
@@ -316,7 +363,7 @@ function seed(){
       description:'This month we discuss a short novel picked by the group. New readers welcome.'}),
     E({id:'e5',organizer_id:'u2',title:'Charity 5K Planning Meeting',starts_at:at(30,17,30),ends_at:at(30,19),venue:'Community Center, Room B',capacity:15,status:'draft',hue:228,
       description:'Route, sponsors and volunteer roles for the spring charity run.'}),
-    E({id:'e6',organizer_id:'u3',title:'Kids Art Workshop',starts_at:at(8,10),ends_at:at(8,12),venue:'Maple Street Library, Studio',capacity:20,rsvp_deadline:at(-1,20),hue:42,
+    E({id:'e6',organizer_id:'u3',title:'Kids Art Workshop',starts_at:at(8,10),ends_at:at(8,12),venue:'Maple Street Library, Studio',capacity:20,rsvp_deadline:at(-1,20),hue:42,photo_mode:'off',
       description:'Two hours of painting and collage for ages 4 to 12. All materials provided; aprons recommended.',
       questions:[q('Child age group','select',['4–6','7–9','10–12'],true),q('Allergies we should know about','text',[],false,['Peanuts','None','Latex',''])]})];
   const first=['Aisha','Ben','Chloe','Diego','Ella','Farah','George','Hana','Ivan','Jade','Kofi','Lena','Marco','Nina','Omar','Pia','Quinn','Rosa','Theo','Uma','Victor','Wen','Yara','Zane','Leo','Mia','Noah','Ava','Ravi','Sofia'];
@@ -328,6 +375,7 @@ function seed(){
       const r={id:'r'+(db.rsvps.length+1),event_id:id,name:fn+' '+ln,email:`${fn}.${ln}${i}`.toLowerCase()+'@example.com',phone:rnd()<.6?`555-01${pad(Math.floor(rnd()*100))}`:'',response,
         guests_count:response==='going'&&rnd()<guests?1+Math.floor(rnd()*2):0,status:'new',checked_in:false,answers,edit_token:tok(),created_at:toLocal(c)};
       r.status=placeStatus(ev,r);if(r.status==='full')continue;
+      if(pm(ev)!=='off'&&response!=='declined'&&rnd()<.6)r.photo=fakePhoto(rnd);
       if(checkin&&r.status==='confirmed'&&response==='going')r.checked_in=rnd()<checkin;
       db.rsvps.push(r)}};
   gen('e1',26);gen('e2',18,.9,.06,.25);gen('e3',9);gen('e4',18,.8,.1,.2,.85);gen('e6',14,.8,.1,.35);
@@ -398,6 +446,7 @@ function vDashboard(u){
   const orgs=organizers();
   return `<header class="ph"><div><h1>${hi}, ${esc(u.name.split(' ')[0])}</h1><p>Every event and organizer at ${esc(db.org.name)}</p></div><div class="acts"><button class="btn" data-act="invite">Invite organizer</button><a class="btn pri" href="#new-event">New event</a></div></header>
   ${kpis([['Upcoming events',up.length],['Guests going',st.reduce((s,x)=>s+x.goingHead,0)],['On waitlists',st.reduce((s,x)=>s+x.wait,0)],['Active organizers',orgs.filter(o=>o.status==='active').length]])}
+  ${photoStrip(db.events,'Latest guest photos')}
   <div class="grid2"><section><div class="sect"><h2>Upcoming events</h2><a href="#events">All events →</a></div>${evTable(up,true)}</section>
   <section><div class="sect"><h2>By organizer</h2><a href="#organizers">Manage →</a></div><div class="card"><table class="tbl stack"><thead><tr><th>Organizer</th><th class="num">Events</th><th class="num">Going</th><th class="num">Waitlist</th></tr></thead><tbody>${orgs.map(o=>{const ev=db.events.filter(e=>e.organizer_id===o.id),ss=ev.filter(e=>phase(e)==='upcoming').map(evStats);
     return `<tr><td><a class="tl" href="#organizer-${o.id}">${esc(o.name)}</a><div>${uBadge(o)}</div></td><td class="num">${ev.length}</td><td class="num">${ss.reduce((s,x)=>s+x.goingHead,0)}</td><td class="num">${ss.reduce((s,x)=>s+x.wait,0)||'–'}</td></tr>`}).join('')||'<tr><td colspan="4">No organizers yet.</td></tr>'}</tbody></table></div></section></div>`;
@@ -429,6 +478,7 @@ function vEvents(u){
   const up=all.filter(e=>phase(e)==='upcoming').map(evStats);
   return `<header class="ph"><div><h1>${own?'All events':'My events'}</h1><p>${own?'Every event from every organizer.':'Events you organize. Share each RSVP link with your guests.'}</p></div><a class="btn pri" href="#new-event">New event</a></header>
   ${own?'':kpis([['Upcoming events',up.length],['Guests going',up.reduce((s,x)=>s+x.goingHead,0)],['On waitlists',up.reduce((s,x)=>s+x.wait,0)],['Drafts',all.filter(e=>e.status==='draft').length]])}
+  ${own?'':photoStrip(all,'Latest guest photos')}
   <div class="tools"><input class="search" id="evq" data-filter="evq" type="search" placeholder="Search events" value="${esc(ui.evq)}" aria-label="Search events">
   ${own?`<select id="evorg" data-filter="evorg" aria-label="Filter by organizer"><option value="all">All organizers</option>${db.users.filter(x=>db.events.some(e=>e.organizer_id===x.id)).map(o=>`<option value="${o.id}" ${ui.evorg===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:''}
   ${chips('evstatus',[['all','All',base.length],['upcoming','Upcoming',cnt('upcoming')],['draft','Drafts',cnt('draft')],['past','Past',cnt('past')],['cancelled','Cancelled',cnt('cancelled')]])}</div>
@@ -439,25 +489,26 @@ function vEvent(u,id){
   const ev=byId(id);if(!ev||!canSee(u,ev))return denied();
   if(ui.gFor!==id){ui.gFor=id;ui.gq='';ui.gstatus='all'}
   const s=evStats(ev),all=db.rsvps.filter(r=>r.event_id===id),p=phase(ev),url=shareUrl(ev);
-  const F={all:r=>r.status!=='cancelled',going:r=>r.status==='confirmed'&&r.response==='going',maybe:r=>r.status!=='cancelled'&&r.response==='maybe',declined:r=>r.status!=='cancelled'&&r.response==='declined',wait:r=>r.status==='waitlisted',in:r=>r.checked_in&&r.status!=='cancelled',cancelled:r=>r.status==='cancelled'};
+  const F={all:r=>r.status!=='cancelled',going:r=>r.status==='confirmed'&&r.response==='going',maybe:r=>r.status!=='cancelled'&&r.response==='maybe',declined:r=>r.status!=='cancelled'&&r.response==='declined',wait:r=>r.status==='waitlisted',in:r=>r.checked_in&&r.status!=='cancelled',photo:r=>!!r.photo&&r.status!=='cancelled',cancelled:r=>r.status==='cancelled'};
   let list=all.filter(F[ui.gstatus]);
   if(ui.gq){const q=ui.gq.toLowerCase();list=list.filter(r=>(r.name+' '+r.email+' '+r.phone).toLowerCase().includes(q))}
   list.sort((a,b)=>a.status==='waitlisted'&&b.status==='waitlisted'?D(a.created_at)-D(b.created_at):a.name.localeCompare(b.name));
   const n=k=>all.filter(F[k]).length;
+  const phIds=list.filter(r=>r.photo).map(r=>r.id),phList=phIds.join(',');
   const statusBtns=ev.status==='draft'?`<button class="btn pri" data-act="ev-status" data-id="${id}" data-v="published">Publish</button>`:ev.status==='published'?`<button class="btn" data-act="ev-status" data-id="${id}" data-v="draft">Unpublish</button><button class="btn dan" data-act="ev-status" data-id="${id}" data-v="cancelled">Cancel event</button>`:`<button class="btn" data-act="ev-status" data-id="${id}" data-v="published">Restore event</button>`;
   return `<a class="back" href="#events">← Events</a>
   <div class="ehead"><div class="ecov" style="background:${cover(ev.hue)}">${esc(ev.title[0]||'E')}</div><div><div>${phaseBadge(ev)}</div><h1>${esc(ev.title)}</h1><p class="meta">${esc(fmtWhen(ev))} · ${esc(ev.venue||'Online')} · Organized by ${esc(userName(ev.organizer_id))}</p></div></div>
-  <div class="acts" style="margin-bottom:18px"><a class="btn" href="#edit-${id}">Edit event</a>${statusBtns}</div>
+  <div class="acts" style="margin-bottom:18px"><a class="btn" href="#edit-${id}">Edit event</a><a class="btn" href="#wall-${id}">Photo wall${all.filter(F.photo).length?` (${all.filter(F.photo).length})`:''}</a>${statusBtns}</div>
   ${ev.status==='published'?`<div class="linkbox"><strong>RSVP link</strong><code>${esc(url)}</code><button class="btn sm" data-act="copy" data-text="${esc(url)}">Copy link</button><button class="btn sm" data-act="qr" data-text="${esc(url)}">QR code</button><a class="btn sm pri" href="#rsvp-${ev.slug}">Open RSVP page</a></div>`
   :`<div class="linkbox"><span class="mut" style="flex:1">${ev.status==='draft'?'Publish this event to get a shareable RSVP link.':'This event is cancelled. Guests who open the link see a cancellation notice.'}</span><a class="btn sm" href="#rsvp-${ev.slug}">Preview RSVP page</a></div>`}
   ${kpis([[ev.capacity?`Going (of ${ev.capacity} spots)`:'Going',s.goingHead],['Maybe',s.maybe],["Can't go",s.declined],['Waitlist',s.wait],[p==='past'?'Checked in':'Checked in so far',s.checked]])}
   ${ev.capacity?`<div style="margin:-12px 0 26px">${meter(s.goingHead,ev.capacity)}</div>`:''}
   <div class="sect"><h2>Guests</h2></div>
   <div class="tools"><input class="search" id="gq" data-filter="gq" type="search" placeholder="Search name, email, phone" value="${esc(ui.gq)}" aria-label="Search guests">
-  ${chips('gstatus',[['all','All',n('all')],['going','Going',n('going')],['maybe','Maybe',n('maybe')],['declined',"Can't go",n('declined')],['wait','Waitlist',n('wait')],['in','Checked in',n('in')],['cancelled','Cancelled',n('cancelled')]])}
+  ${chips('gstatus',[['all','All',n('all')],['going','Going',n('going')],['maybe','Maybe',n('maybe')],['declined',"Can't go",n('declined')],['wait','Waitlist',n('wait')],['in','Checked in',n('in')],['photo','With photo',n('photo')],['cancelled','Cancelled',n('cancelled')]])}
   <span style="margin-left:auto" class="acts"><button class="btn sm" data-act="add-guest" data-id="${id}">Add guest</button><button class="btn sm" data-act="csv" data-id="${id}">Export CSV</button></span></div>
   <div class="card">${list.length?`<table class="tbl stack"><thead><tr><th>Guest</th><th>Response</th><th class="num">Extra guests</th><th>Answers</th><th>Check-in</th><th>Actions</th></tr></thead><tbody>${list.map(r=>{const canCk=r.status==='confirmed'&&r.response==='going';
-    return `<tr><td><b>${esc(r.name)}</b><small>${esc(r.email)}${r.phone?' · '+esc(r.phone):''}</small></td><td>${rBadge(r)}${r.status==='waitlisted'?`<small>#${all.filter(F.wait).sort((a,b)=>D(a.created_at)-D(b.created_at)).indexOf(r)+1} in line</small>`:''}</td><td class="num">${r.guests_count||'–'}</td><td class="ans">${ansText(ev,r)||'–'}</td>
+    return `<tr><td><div class="gc">${r.photo?`<button class="gav" data-act="photo-view" data-ids="${phList}" data-i="${phIds.indexOf(r.id)}" aria-label="View photo of ${esc(r.name)}"><img src="${esc(r.photo)}" alt=""></button>`:`<span class="gav">${initials(r.name)}</span>`}<div><b>${esc(r.name)}</b><small>${esc(r.email)}${r.phone?' · '+esc(r.phone):''}</small></div></div></td><td>${rBadge(r)}${r.status==='waitlisted'?`<small>#${all.filter(F.wait).sort((a,b)=>D(a.created_at)-D(b.created_at)).indexOf(r)+1} in line</small>`:''}</td><td class="num">${r.guests_count||'–'}</td><td class="ans">${ansText(ev,r)||'–'}</td>
     <td>${canCk?`<button class="ck ${r.checked_in?'on':''}" data-act="checkin" data-id="${r.id}" aria-pressed="${!!r.checked_in}" aria-label="Check in ${esc(r.name)}">✓</button>`:'<span class="mut">–</span>'}</td>
     <td><div class="acts"><button class="btn sm" data-act="edit-guest" data-id="${r.id}">Edit</button>${r.status==='cancelled'?`<button class="btn sm" data-act="restore-guest" data-id="${r.id}">Restore</button>`:`<button class="btn sm dan" data-act="cancel-guest" data-id="${r.id}">Cancel</button>`}</div></td></tr>`}).join('')}</tbody></table>`
   :empty(all.length?'No guests match':'No RSVPs yet',all.length?'Try another filter or search.':'Share the RSVP link, or add a guest yourself.',all.length?'':`<button class="btn" data-act="add-guest" data-id="${id}">Add guest</button>`)}</div>`;
@@ -467,6 +518,7 @@ function initDraft(u,id){
   const ev=id&&byId(id);ui.errs={};
   ui.draft=ev?JSON.parse(JSON.stringify(ev)):{id:null,title:'',organizer_id:u.id,starts_at:'',ends_at:'',venue:'',online_url:'',description:'',capacity:'',waitlist_enabled:true,rsvp_deadline:'',status:'draft',hue:HUES[Math.floor(Math.random()*HUES.length)],questions:[]};
   if(ui.draft.capacity==null)ui.draft.capacity='';
+  if(!ui.draft.photo_mode)ui.draft.photo_mode='optional';
   ui.draftFor=id||'new';
 }
 function vEditor(u,id){
@@ -484,6 +536,7 @@ function vEditor(u,id){
   <div class="f"><span style="display:block;font-size:14px;font-weight:500;margin-bottom:6px">Cover colour</span><div class="sw">${HUES.map(h=>`<button type="button" class="${d.hue===h?'on':''}" style="background:${cover(h)}" data-act="hue" data-v="${h}" aria-label="Cover colour ${HUES.indexOf(h)+1}" aria-pressed="${d.hue===h}"></button>`).join('')}</div></div></section>
   <section><h2>Registration</h2><div class="row3">${ef('Capacity (people)','capacity','number',false,'min="1" placeholder="No limit"')}${ef('RSVP deadline','rsvp_deadline','datetime-local')}
   <label class="chk" style="margin-top:26px"><input type="checkbox" name="waitlist_enabled" ${d.waitlist_enabled?'checked':''}> Waitlist when full</label></div>
+  <div class="row2"><label class="f"><span>Guest photo on the RSVP form</span><select name="photo_mode">${[['optional','Optional'],['required','Required'],['off',"Don't ask"]].map(([k,l])=>`<option value="${k}" ${pm(d)===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
   <p class="mut" style="margin:0;font-size:14px">Extra guests (+1s) count toward capacity. When someone cancels, the first person on the waitlist moves up automatically.</p></section>
   <section style="border:0;margin:0"><h2>Questions for guests</h2><p class="mut" style="margin:-6px 0 14px;font-size:14px">Name, email, phone, response and extra guests are always asked.</p>
   ${d.questions.map((q,i)=>`<div class="qrow"><input data-q="${i}" data-k="label" value="${esc(q.label)}" placeholder="Question, e.g. Meal choice" aria-label="Question ${i+1}">
@@ -526,6 +579,7 @@ function vPublic(ev,ex){
   <fieldset style="border:0;padding:0;margin:0" ${stop?'disabled':''}>
   ${field('Full name','name',v.name,'text',true,'autocomplete="name"')}${field('Email','email',v.email,'email',true,'autocomplete="email"')}${field('Phone','phone',v.phone,'tel',false,'autocomplete="tel"')}
   ${field('Extra guests you are bringing','guests_count',v.guests_count??0,'number',false,'min="0" max="5"')}
+  ${pm(ev)!=='off'?photoField('Your photo',v.photo,pm(ev)==='required','The organizer shows guest photos on a welcome screen at the event.'):''}
   ${ev.questions.map(q=>qInput(q,v.answers?.[q.id])).join('')}</fieldset>
   <p class="err" data-err="form"></p>
   <button class="btn pri big" ${stop||st==='preview'?'disabled':''}>${ex?'Update RSVP':st==='waitlist'?'Join the waitlist':'Send RSVP'}</button>
@@ -542,7 +596,7 @@ function vDone(token){
   const change=location.href.split('#')[0]+'#change-'+r.edit_token;
   const ok=r.status!=='cancelled'&&r.response!=='declined';
   return pubWrap(ev,`<section class="pcover" style="background:${cover(ev.hue)};padding-bottom:110px"><div class="pin"><p class="host">${esc(db.org.name)}</p><h1>${esc(ev.title)}</h1><p class="pwhen">${esc(fmtWhen(ev))}</p></div></section>
-  <div class="done"><div class="card"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="${r.status==='waitlisted'?'var(--amber)':ok?'var(--green)':'var(--mut)'}" opacity=".15"/><circle cx="36" cy="36" r="24" fill="${r.status==='waitlisted'?'var(--amber)':ok?'var(--green)':'var(--mut)'}"/>${r.status==='waitlisted'?'<path d="M36 26v11l7 5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M26 37l7 7 13-15" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>
+  <div class="done"><div class="card">${r.photo?`<img class="dph" src="${esc(r.photo)}" alt="Your photo">`:''}<svg ${r.photo?'hidden ':''}viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="${r.status==='waitlisted'?'var(--amber)':ok?'var(--green)':'var(--mut)'}" opacity=".15"/><circle cx="36" cy="36" r="24" fill="${r.status==='waitlisted'?'var(--amber)':ok?'var(--green)':'var(--mut)'}"/>${r.status==='waitlisted'?'<path d="M36 26v11l7 5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M26 37l7 7 13-15" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>
   <h1>${title}</h1><p class="mut">${esc(sub)}</p>
   <dl class="facts"><dt>Name</dt><dd>${esc(r.name)}</dd><dt>Response</dt><dd>${esc(r.status==='waitlisted'?'Going (waitlist)':RL[r.response])}</dd>${r.guests_count?`<dt>Extra guests</dt><dd>${r.guests_count}</dd>`:''}
   ${ev.questions.map(q=>{const a=r.answers?.[q.id];const t=Array.isArray(a)?a.join(', '):a;return t?`<dt>${esc(q.label)}</dt><dd>${esc(t)}</dd>`:''}).join('')}
@@ -551,15 +605,35 @@ function vDone(token){
   <p class="mut" style="font-size:13px;margin:18px 0 0">In the live app, a confirmation email with this link goes to ${esc(r.email)}.</p></div></div>`);
 }
 
+function vWall(ev){
+  const rs=db.rsvps.filter(r=>r.event_id===ev.id&&r.photo&&r.status!=='cancelled'&&r.response!=='declined').sort((a,b)=>(a.status==='waitlisted')-(b.status==='waitlisted')||D(b.created_at)-D(a.created_at));
+  const ids=rs.map(r=>r.id).join(','),s=evStats(ev);
+  return `<div class="wall"><header class="wh"><div><a class="back" href="#event-${ev.id}">← Back to guest list</a><h1>${esc(ev.title)}</h1><p>${rs.length} guest photo${rs.length===1?'':'s'} · ${s.goingHead} going · ${esc(fmtWhen(ev))}</p></div>
+  <div class="acts">${rs.length?`<button class="btn" data-act="slideshow" data-ids="${ids}" data-i="0">Play slideshow</button>`:''}<button class="btn" data-act="fullscreen">Full screen</button></div></header>
+  ${rs.length?`<div class="wgrid">${rs.map((r,i)=>`<button class="wt" data-act="photo-view" data-ids="${ids}" data-i="${i}"><img src="${esc(r.photo)}" alt="Photo of ${esc(r.name)}" loading="lazy"><span>${esc(r.name)}<small>${r.status==='waitlisted'?'Waitlist':RL[r.response]}${r.guests_count?` · +${r.guests_count} guest${r.guests_count>1?'s':''}`:''}</small></span></button>`).join('')}</div>`
+  :`<div class="empty"><h2>No guest photos yet</h2><p>Guests can add a photo when they RSVP from the link. New photos appear here.</p></div>`}</div>`;
+}
+function openLb(ids,i,auto){clearInterval(ui.lbT);ui.lb={ids,i};renderLb();if(auto)ui.lbT=setInterval(()=>{if(!$('#modal .lb')){clearInterval(ui.lbT);return}ui.lb.i=(ui.lb.i+1)%ui.lb.ids.length;renderLb()},4000)}
+function renderLb(){
+  const {ids,i}=ui.lb,r=db.rsvps.find(x=>x.id===ids[i]);if(!r){closeModal();return}
+  const ev=byId(r.event_id);
+  const h=`<div class="lb"><img src="${esc(r.photo)}" alt="Photo of ${esc(r.name)}"><div class="lbm"><div><b>${esc(r.name)}</b><small>${esc(ev.title)} · ${r.status==='waitlisted'?'Waitlist':RL[r.response]}</small></div>
+  <div class="acts">${ids.length>1?`<button class="btn sm" data-act="lb" data-v="-1" aria-label="Previous photo">←</button><span class="mut nw">${i+1} / ${ids.length}</span><button class="btn sm" data-act="lb" data-v="1" aria-label="Next photo">→</button>`:''}
+  ${window.top===window?`<a class="btn sm" href="${esc(r.photo)}" download="${esc(slugify(r.name))}.jpg">Download</a>`:''}<button class="btn sm" data-act="close-modal">Close</button></div></div></div>`;
+  if($('#modal .lb'))$('#modal .modal').innerHTML=h;else openModal(h);
+  $('#modal .modal').classList.add('wide');
+}
+
 /* ---------- routing & render ---------- */
 function parse(){const h=decodeURIComponent(location.hash.slice(1));
-  for(const p of ['rsvp-','done-','change-','organizer-','event-','edit-'])if(h.startsWith(p))return[p.slice(0,-1),h.slice(p.length)];
+  for(const p of ['rsvp-','done-','change-','organizer-','event-','edit-','wall-'])if(h.startsWith(p))return[p.slice(0,-1),h.slice(p.length)];
   return[h,null]}
 function view(){
   const [r,a]=parse(),u=me();
   if(r==='rsvp')return vPublic(db.events.find(e=>e.slug===a),null);
   if(r==='change'){const x=db.rsvps.find(x=>x.edit_token===a);return vPublic(x&&byId(x.event_id),x||'missing')}
   if(r==='done')return vDone(a);
+  if(r==='wall'){const ev=byId(a);if(u&&ev&&canSee(u,ev))return vWall(ev);if(!u)return vLogin();return shell(u,'events',denied())}
   if(!u||r==='login')return vLogin();
   const own=isOwner(u);let b;
   switch(r){
@@ -582,7 +656,7 @@ function render(){
 function go(h){if(location.hash.slice(1)===h)render();else location.hash=h}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
 function openModal(h){$('#modal').innerHTML=`<div id="modal-bg"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`;const f=$('#modal input:not([type=hidden]),#modal textarea,#modal .btn');f&&f.focus()}
-function closeModal(){$('#modal').innerHTML=''}
+function closeModal(){clearInterval(ui.lbT);ui.lb=null;$('#modal').innerHTML=''}
 function confirmBox(title,text,ok,fn){ui.pending=fn;openModal(`<h2>${title}</h2><p class="mut">${text}</p><div class="acts end"><button class="btn" data-act="close-modal">Keep it</button><button class="btn pri" data-act="confirm-ok">${ok}</button></div>`)}
 async function copy(text,msg='Copied to clipboard'){
   try{await navigator.clipboard.writeText(text);toast(msg)}
@@ -594,6 +668,7 @@ function readRsvp(f,ev){
   const data={name:g('name'),email:g('email'),phone:g('phone'),response:g('response'),guests_count:Math.max(0,Math.min(5,parseInt(g('guests_count'))||0)),answers:{}};
   const e={};if(!data.name)e.name='Enter a name';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))e.email='Enter a valid email';if(!data.response)e.response='Choose a response';
   if(data.response==='declined')data.guests_count=0;
+  if(f.elements.photo){const ph=g('photo');data.photo=ph.startsWith('data:image/')?ph:'';if(f.dataset.form==='rsvp'&&pm(ev)==='required'&&data.response!=='declined'&&!data.photo)e.photo='Please add a photo'}
   ev.questions.forEach(q=>{const v=q.type==='checkbox'?fd.getAll('q_'+q.id):g('q_'+q.id);data.answers[q.id]=v;if(q.required&&data.response!=='declined'&&(!v||!v.length))e['q_'+q.id]='Please answer this question'});
   return{data,e};
 }
@@ -601,6 +676,7 @@ function guestForm(ev,r){
   return `<form data-form="guest" data-ev="${ev.id}" data-id="${r?r.id:''}" novalidate><h2>${r?'Edit guest':'Add guest'}</h2>
   ${field('Full name','name',r?.name,'text',true)}${field('Email','email',r?.email,'email',true)}${field('Phone','phone',r?.phone,'tel')}
   <div class="row2"><label class="f"><span>Response</span><select name="response">${RESP.map(([k,l])=>`<option value="${k}" ${(r?.response||'going')===k?'selected':''}>${l}</option>`).join('')}</select></label>${field('Extra guests','guests_count',r?.guests_count??0,'number',false,'min="0" max="5"')}</div>
+  ${photoField('Guest photo',r?.photo,false,'Shown in the guest list and on the photo wall.')}
   ${ev.questions.map(q=>qInput(q,r?.answers?.[q.id])).join('')}<p class="err" data-err="form"></p>
   <div class="acts end"><button type="button" class="btn" data-act="close-modal">Cancel</button><button class="btn pri">Save guest</button></div></form>`;
 }
@@ -644,8 +720,8 @@ const acts={
   'restore-guest':t=>{const r=db.rsvps.find(x=>x.id===t.dataset.id),ev=byId(r.event_id);const st=placeStatus(ev,{...r,status:'new'});if(st==='full'){toast('No spots left and the waitlist is off');return}r.status=st;save();render();toast(st==='waitlisted'?'Restored to the waitlist':'RSVP restored')},
   checkin:t=>{const r=db.rsvps.find(x=>x.id===t.dataset.id);r.checked_in=!r.checked_in;save();render();toast(r.checked_in?`${r.name} checked in`:`Check-in undone for ${r.name}`)},
   csv:t=>{const ev=byId(t.dataset.id),rs=db.rsvps.filter(r=>r.event_id===ev.id);const c=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-    const head=['Name','Email','Phone','Response','Status','Extra guests','Checked in','RSVP date',...ev.questions.map(q=>q.label)];
-    ui.csv=[head,...rs.map(r=>[r.name,r.email,r.phone,RL[r.response],r.status,r.guests_count,r.checked_in?'yes':'no',r.created_at.replace('T',' '),...ev.questions.map(q=>{const a=r.answers?.[q.id];return Array.isArray(a)?a.join('; '):a})])].map(row=>row.map(c).join(',')).join('\n');
+    const head=['Name','Email','Phone','Response','Status','Extra guests','Checked in','Photo','RSVP date',...ev.questions.map(q=>q.label)];
+    ui.csv=[head,...rs.map(r=>[r.name,r.email,r.phone,RL[r.response],r.status,r.guests_count,r.checked_in?'yes':'no',r.photo?'yes':'no',r.created_at.replace('T',' '),...ev.questions.map(q=>{const a=r.answers?.[q.id];return Array.isArray(a)?a.join('; '):a})])].map(row=>row.map(c).join(',')).join('\n');
     ui.csvName=ev.slug+'-guests.csv';
     openModal(`<h2>Export guest list</h2><p class="mut" style="margin-top:-6px">${rs.length} rows. Copy it, then paste into Excel or Google Sheets.</p><textarea id="csvta" readonly aria-label="CSV data">${esc(ui.csv)}</textarea><div class="acts end"><button class="btn" data-act="close-modal">Close</button>${window.top===window?'<button class="btn" data-act="dl-csv">Download .csv</button>':''}<button class="btn pri" data-act="copy-csv">Copy CSV</button></div>`)},
   'copy-csv':()=>copy(ui.csv,'CSV copied. Paste it into a spreadsheet.'),
@@ -656,6 +732,11 @@ const acts={
   'q-move':t=>{const i=+t.dataset.i,j=i+ +t.dataset.v,q=ui.draft.questions;if(j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];render()},
   'save-event':t=>saveEvent(t.dataset.v),
   reset:()=>confirmBox('Reset the demo?','Every event, organizer and RSVP goes back to the starting sample data. Anything you added is removed.','Reset demo',()=>{seed();Object.assign(ui,{evq:'',evstatus:'all',evorg:'all',draftFor:null,gFor:null});location.hash='login';toast('Demo data reset')}),
+  'photo-clear':t=>{const b=t.closest('.f');b.querySelector('input[name=photo]').value='';b.querySelector('.phprev').innerHTML=CAM;t.hidden=true;b.querySelector('label.btn').firstChild.textContent='Choose photo'},
+  'photo-view':t=>openLb(t.dataset.ids.split(','),+t.dataset.i,false),
+  slideshow:t=>openLb(t.dataset.ids.split(','),+t.dataset.i,true),
+  lb:t=>{clearInterval(ui.lbT);const n=ui.lb.ids.length;ui.lb.i=(ui.lb.i+ +t.dataset.v+n)%n;renderLb()},
+  fullscreen:()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>toast("Full screen isn't available here. Use your browser's full-screen key."))}catch(e){toast("Full screen isn't available here")}},
   'close-modal':closeModal,
   'confirm-ok':()=>{const f=ui.pending;ui.pending=null;closeModal();f&&f();render()}
 };
@@ -674,7 +755,7 @@ const forms={
     showErrs(f,e);if(Object.keys(e).length){toast('Please check the highlighted fields');f.querySelector('.err:not(:empty)')?.scrollIntoView({block:'center',behavior:'smooth'});return}
     const st=rsvpState(ev);if(ev.status!=='published'||['past','closed','cancelled'].includes(st)){showErrs(f,{form:'RSVPs are closed for this event.'});return}
     const res=upsertRsvp(ev,data,ex);if(res.error){showErrs(f,{form:'Sorry, this event just filled up.'});return}
-    window.scrollTo(0,0);go('done-'+res.rsvp.edit_token);if(!ex&&!res.isNew)toast('We found your earlier RSVP and updated it')},
+    window.scrollTo(0,0);go('done-'+res.rsvp.edit_token);if(res.photoLost)toast("Your RSVP is saved, but the photo didn't fit in this browser's storage.");else if(!ex&&!res.isNew)toast('We found your earlier RSVP and updated it')},
   settings:f=>{const v=(new FormData(f).get('org')||'').trim();if(!v){showErrs(f,{org:'Enter a name'});return}db.org.name=v;save();render();toast('Saved')}
 };
 
@@ -694,7 +775,17 @@ document.addEventListener('input',e=>{
     else if(t.name)ui.draft[t.name]=t.type==='checkbox'?t.checked:t.value;
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal();
+  if(ui.lb&&$('#modal .lb')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){clearInterval(ui.lbT);const n=ui.lb.ids.length;ui.lb.i=(ui.lb.i+(e.key==='ArrowRight'?1:-1)+n)%n;renderLb()}});
+document.addEventListener('change',async e=>{
+  const t=e.target;if(!t.matches||!t.matches('input[data-photo]'))return;
+  const file=t.files&&t.files[0],box=t.closest('.f'),err=box.querySelector('[data-err=photo]');err.textContent='';if(!file)return;
+  if(file.size>15e6){err.textContent='That file is over 15 MB. Choose a smaller photo.';t.value='';return}
+  try{const url=await shrink(file);box.querySelector('input[name=photo]').value=url;box.querySelector('.phprev').innerHTML=`<img src="${url}" alt="">`;box.querySelector('[data-act=photo-clear]').hidden=false;t.closest('label').firstChild.textContent='Change photo'}
+  catch(x){err.textContent="We couldn't read that image. Try a JPG or PNG."}
+  t.value='';
+});
+window.addEventListener('storage',e=>{if(e.key===KEY){const d=load();if(d){db=d;if(!$('#modal').innerHTML&&!/^(edit-|new-event|rsvp-|change-)/.test(location.hash.slice(1)))render()}}});
 window.addEventListener('hashchange',()=>{closeModal();window.scrollTo(0,0);render()});
 
 db=load();if(!db)seed();

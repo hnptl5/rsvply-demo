@@ -33,6 +33,7 @@ Owner invites organizers → organizers create events → guests RSVP through a 
 | S08 | Event detail / guest list | `#/events/:id` | guests, check-in, edit/cancel, CSV, copy link, QR | table, badges, toggle | empty, filled, full |
 | S09 | Public RSVP page | `#/e/:slug` | event info + registration form | form, response picker | open, full→waitlist, closed, not found |
 | S10 | RSVP confirmation | `#/e/:slug/done/:token` | result, .ics, change RSVP | card, buttons | confirmed, waitlisted |
+| S12 | Photo wall | `#wall-:id` | guest photos full screen, slideshow | photo grid, lightbox | empty, filled |
 | S11 | Settings | `#/settings` | org name, logo, reset demo | form | — |
 
 ## Flows
@@ -83,12 +84,12 @@ Organization  id, name, logo_url
 User          id, org_id, name, email, role (owner|organizer), status (invited|active|deactivated), invited_at
               evidence: team permissions (help center, not read); confidence: medium
 Event         id, organizer_id, title, slug, starts_at, ends_at, venue, online_url, description, cover_url,
-              capacity, waitlist_enabled, rsvp_deadline, status (draft|published|cancelled), created_at
+              capacity, waitlist_enabled, rsvp_deadline, photo_mode (optional|required|off), status (draft|published|cancelled), created_at
               evidence: pricing page (event page builder, waitlists); confidence: high
 Question      id, event_id, label, type (text|select|checkbox), options[], required, sort_order
               evidence: "custom registration forms" (pricing); confidence: high
 RSVP          id, event_id, name, email, phone, response (going|maybe|declined), guests_count,
-              status (confirmed|waitlisted|cancelled), checked_in, answers {question_id: value}, edit_token, created_at
+              status (confirmed|waitlisted|cancelled), checked_in, answers {question_id: value}, photo, edit_token, created_at
               evidence: waitlists, check-in (pricing); response/+1s are our requirement; confidence: high
 ```
 
@@ -110,3 +111,7 @@ See `features.csv`. Must: 19, should: 7, could: 3, skip: 6.
 ## Size
 
 Screens 11, flows 6, entities 5. Hard parts: question builder, capacity/waitlist promotion, role-scoped views. Size: **S** for the clickable demo, **M** for the real app (auth, emails, database, hosting).
+
+## Change: guest photos (added after the first demo)
+
+Guests can upload a photo from the RSVP link (optional, required or off per event). Photos show in the guest list, on a full-screen photo wall with a slideshow (S12), and in a "Latest guest photos" strip for the owner and organizers. In the demo, photos are resized in the browser and stored with the RSVP. In the real app they go to object storage (for example S3 or Neon object storage), with consent text and a way for guests to delete their photo.
